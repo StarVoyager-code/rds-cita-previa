@@ -1,5 +1,7 @@
 # RDS · Cita previa automatizada (prototipo)
 
+![ci](https://github.com/StarVoyager-code/rds-cita-previa/actions/workflows/ci.yml/badge.svg)
+
 > Un formulario. El sistema verifica el seguro, busca hueco, reserva y devuelve
 > la cita confirmada. Todo en local, con datos **ficticios**, sin dependencias
 > externas. Interfaz en **castellano, inglés y chino**.
