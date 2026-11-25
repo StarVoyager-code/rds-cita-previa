@@ -1,0 +1,114 @@
+# RDS · Cita previa automatizada (prototipo)
+
+> Un formulario. El sistema verifica el seguro, busca hueco, reserva y devuelve
+> la cita confirmada. Todo en local, con datos **ficticios**, sin dependencias
+> externas. Interfaz en **castellano, inglés y chino**.
+
+Proyecto de la asignatura. Lee también `PRIVACY.md` (qué se guarda y qué no),
+`ARCHITECTURE.md` (cómo está montado) y `EQUIPO.md` (reparto en tres dominios).
+
+---
+
+## 1. Requisitos
+
+* **Python 3.10 o superior** (probado en 3.12). Nada más.
+* Ningún paquete de terceros: `requirements.txt` está vacío a propósito.
+* Un navegador. Todo corre en `127.0.0.1`, no se abre nada a la red.
+
+## 2. Arranque en un comando
+
+```bash
+python seed.py --reset    # crea la base de datos ficticia (determinista)
+python -m app             # abre http://127.0.0.1:8000
+```
+
+`seed.py` imprime los números de póliza de demostración y el token de acceso de
+los dos pacientes precargados. La primera vez hay que leerlo; la base se puede
+borrar y regenerar en cualquier momento.
+
+Opciones: `--port 8123`, `--open` (abre el navegador), `--selftest` (comprueba
+el montaje sin arrancar el servidor).
+
+## 3. Guion de demostración (3 minutos)
+
+Todo lo de abajo está pensado para hacerse en directo, sin escribir comandos.
+
+| # | Qué haces | Qué se ve (y por qué importa) |
+|---|---|---|
+| 1 | Abrir `http://127.0.0.1:8000` | Formulario único. Arriba a la derecha, tres idiomas: **es / en / zh**. Cambiar de idioma no recarga ni pierde lo escrito. |
+| 2 | Rellenar: alias `Lince-01`, año `1990`, ciudad **Madrid**, especialidad **Cardiología**, póliza `ALFA-1001`, ventana **7 días** → *Solicitar cita* | La barra de pasos avanza sola: seguro ✓, huecos encontrados. |
+| 3 | Elegir el primer hueco | Cita confirmada con código `RDS-XXXXXX`. El código es lo único que el paciente necesita guardar. |
+| 4 | **Fallo 1 · póliza no válida**: alias `Lince-02`, póliza `BETA-2002` | Aviso "tu póliza no está en vigor". No se ha guardado nada del paciente. |
+| 5 | **Fallo 2 · sin huecos**: alias `Lince-03`, póliza `ALFA-1001`, especialidad **Genética Clínica**, ventana **3 días** | Aviso "no hay huecos en los próximos 3 días". Los hay a partir del día 11: la ventana es el problema, no la agenda. |
+| 6 | **Fallo 3 · el hospital rechaza la aseguradora**: alias `Lince-04`, póliza `GAMMA-3001`, especialidad **Rehabilitación** | Aviso "Clínica Ficticia Altamira no trabaja con Aseguradora Gamma Demo". Solo ese centro ofrece Rehabilitación y solo acepta Alfa. |
+| 7 | **Extra**: póliza `BETA-2001` (necesita autorización) y `ALFA-1002` (no cubre Cardiología) | Dos avisos distintos: autorización previa y cobertura insuficiente. |
+| 8 | Volver a la cita del paso 3 → *Cancelar cita* | Pasa a `CANCELLED` y el hueco vuelve a estar disponible. |
+| 9 | *Borrar mis datos* | Desaparecen paciente y cita; el registro de auditoría se conserva con un seudónimo. |
+| 10 | Abrir `http://127.0.0.1:8000/api/health` | `invariants: []`, `pii: []` — la comprobación de integridad y de privacidad, en vivo. |
+
+Números de póliza de demostración (todos ficticios):
+
+| Póliza | Aseguradora | Estado | Qué demuestra |
+|---|---|---|---|
+| `ALFA-1001` | Seguros Ficticios Alfa | activa, todo cubierto | camino feliz |
+| `ALFA-1002` | Seguros Ficticios Alfa | activa, solo Dermatología | cobertura insuficiente |
+| `BETA-2001` | Mutua Simulada Beta | activa, requiere autorización | autorización previa |
+| `BETA-2002` | Mutua Simulada Beta | caducada | póliza no vigente |
+| `GAMMA-3001` | Aseguradora Gamma Demo | activa | rechazo del hospital |
+| `GAMMA-3002` | Aseguradora Gamma Demo | suspendida | póliza no vigente |
+
+## 4. API (JSON, misma máquina)
+
+| Método | Ruta | Para qué |
+|---|---|---|
+| `GET` | `/api/catalog` | ciudades, especialidades, idiomas, versiones de contrato |
+| `POST` | `/api/match` | verifica el seguro y devuelve huecos |
+| `POST` | `/api/appointments` | reserva (hold + confirm + cita, en una transacción) |
+| `GET` | `/api/appointments/<código>` | consulta (cabecera `Authorization: Bearer <token>`) |
+| `POST` | `/api/appointments/<código>/cancel` | cancela |
+| `DELETE` | `/api/me` | derecho de supresión |
+| `GET` | `/api/health` | salud de los dominios, invariantes, barrido de PII |
+| `GET` | `/api/audit` | registro de auditoría (cabecera `X-Admin-Token`) |
+
+Los errores llegan siempre como `{"error": {"code": "...", "params": {...}}}`.
+**El servidor no devuelve texto traducido**: el navegador traduce el código. Por
+eso añadir un idioma es añadir un JSON y no tocar Python.
+
+## 5. Pruebas y puerta de ensamblaje
+
+```bash
+python -m unittest discover -s tests -t .   # 79 pruebas
+python -m contracts.check                   # ¿encajan los tres dominios?
+```
+
+`contracts.check` es la puerta entre dominios: `0` verde, `1` una implementación
+rompe el contrato, `2` algún dominio no está implementado todavía.
+
+## 6. Estructura
+
+```
+app/            servidor HTTP, interfaz, i18n, orquestación
+  __main__.py   python -m app
+  web.py        rutas, validación, cabeceras de seguridad
+  schema.sql    modelo de datos (6 tablas, con restricciones)
+  db.py         conexión, transacciones, invariantes, barrido de PII
+  security.py   HMAC de pólizas, tokens de acceso
+  i18n.py       negociación de idioma + catálogos es/en/zh
+  services/     booking.py (D1) · insurance/ (D2) · scheduling/ (D3)
+app/static/     interfaz de una sola página (HTML + CSS + JS, sin frameworks)
+contracts/      interfaces de los tres dominios + puerta de ensamblaje
+tests/          pruebas de modelo, flujo, i18n y contratos
+seed.py         datos ficticios deterministas
+data/           base de datos y clave HMAC (se regenera; no se versiona)
+```
+
+## 7. Límites conocidos
+
+* Es un prototipo docente: un solo proceso, `http.server`, sin TLS.
+* El token de acceso se emite una vez y no se puede recuperar (no hay correo).
+* Las pausas (`hold`) viven en memoria: reiniciar el servidor las descarta.
+* No hay copias de seguridad; `data/` se reconstruye con `seed.py --reset`.
+* Zona horaria: fechas locales sin aritmética de cambio de hora.
+
+El detalle completo, con lo que falta y por qué, está en `HANDOVER.md` (se
+cierra en D+13) y en `ARCHITECTURE.md` §8.

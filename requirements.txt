@@ -1,0 +1,15 @@
+# This project intentionally has ZERO third-party dependencies.
+#
+# It runs on the Python standard library only (Python 3.10+, tested on 3.12):
+#   sqlite3, http.server, urllib.parse, json, hashlib, hmac, secrets,
+#   argparse, unittest, dataclasses, pathlib, re, datetime, ...
+#
+# Why: the deliverable must be portable and reproducible. "pip install" is a
+# network dependency and a version-drift risk during a live demo; the standard
+# library is neither. A requirements.txt with nothing to install is the honest
+# way to say that, and it keeps `pip install -r requirements.txt` a no-op that
+# still succeeds.
+#
+# If a future maintainer is tempted to add a framework, re-read
+# ARCHITECTURE.md section 7 first: the HTTP layer is ~200 lines of stdlib code,
+# and swapping it for FastAPI would add an install step to every demo.

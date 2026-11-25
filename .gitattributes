@@ -1,0 +1,10 @@
+# Normalise line endings so the repository does not churn on every clone.
+# The project is written on Windows but must run on Linux (CI) too.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+
+# Keep the demo dataset out of "binary" guessing: it lives in data/ and is
+# ignored anyway.

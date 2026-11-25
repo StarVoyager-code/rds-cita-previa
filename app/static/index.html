@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>RDS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#form" data-i18n="form.legend">Contenido</a>
+
+<header class="top">
+    <div class="brand">
+        <span class="logo" aria-hidden="true">RDS</span>
+        <div>
+            <h1 data-i18n="app.title">RDS</h1>
+            <p class="tagline" data-i18n="app.tagline"></p>
+        </div>
+    </div>
+    <div class="langs" id="langs" role="group" aria-labelledby="lang-label">
+        <span id="lang-label" class="sr-only" data-i18n="app.language">Idioma</span>
+    </div>
+</header>
+
+<p class="notice" data-i18n="notice.fictional"></p>
+
+<ol class="steps" id="steps" aria-label="progreso">
+    <li data-step="1"><span data-i18n="step.1.intake"></span></li>
+    <li data-step="2"><span data-i18n="step.2.insurance"></span></li>
+    <li data-step="3"><span data-i18n="step.3.match"></span></li>
+    <li data-step="4"><span data-i18n="step.4.confirm"></span></li>
+    <li data-step="5"><span data-i18n="step.5.done"></span></li>
+</ol>
+
+<div id="banner" class="banner" role="alert" hidden></div>
+<div id="busy" class="busy" hidden aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="busy-text"></span></div>
+
+<main>
+    <section id="view-form" class="card">
+        <h2 data-i18n="form.legend"></h2>
+        <form id="form" autocomplete="off" novalidate>
+            <div class="grid">
+                <label>
+                    <span data-i18n="form.alias"></span>
+                    <input id="alias" name="alias" type="text" required minlength="3" maxlength="32" autocomplete="off" spellcheck="false">
+                    <small data-i18n="form.alias_help"></small>
+                </label>
+                <label>
+                    <span data-i18n="form.birth_year"></span>
+                    <input id="birth_year" name="birth_year" type="number" required min="1900" max="2026" inputmode="numeric">
+                </label>
+                <label>
+                    <span data-i18n="form.city"></span>
+                    <select id="city" name="city" required></select>
+                </label>
+                <label>
+                    <span data-i18n="form.specialty"></span>
+                    <select id="specialty" name="specialty" required></select>
+                </label>
+                <label>
+                    <span data-i18n="form.insurance"></span>
+                    <input id="insurance" name="insurance" type="text" required placeholder="ALFA-1001" autocomplete="off" spellcheck="false">
+                    <small data-i18n="form.insurance_help"></small>
+                </label>
+                <label>
+                    <span data-i18n="form.window"></span>
+                    <select id="window_days" name="window_days" required></select>
+                </label>
+            </div>
+            <p class="consent" data-i18n="consent.text"></p>
+            <button type="submit" class="primary" id="submit" data-i18n="form.submit"></button>
+        </form>
+    </section>
+
+    <section id="view-slots" class="card" hidden>
+        <h2 data-i18n="step.3.match"></h2>
+        <div id="eligibility" class="chips"></div>
+        <p id="refused" class="muted" hidden></p>
+        <ul id="slots" class="slots"></ul>
+        <button type="button" class="ghost" id="back-to-form" data-i18n="button.back"></button>
+    </section>
+
+    <section id="view-done" class="card" hidden>
+        <h2 data-i18n="result.heading"></h2>
+        <div class="code-block">
+            <span class="label" data-i18n="result.code"></span>
+            <strong id="code"></strong>
+        </div>
+        <dl id="details"></dl>
+        <h3 data-i18n="result.bring"></h3>
+        <p data-i18n="result.bring.items"></p>
+        <p class="muted" data-i18n="result.cancel_hint"></p>
+        <div class="actions">
+            <button type="button" class="danger" id="cancel-appt" data-i18n="button.cancel"></button>
+            <button type="button" class="ghost" id="delete-data" data-i18n="button.delete_data"></button>
+            <button type="button" class="ghost" id="restart" data-i18n="button.restart"></button>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <span id="version"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

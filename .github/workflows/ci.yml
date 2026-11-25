@@ -1,0 +1,43 @@
+name: ci
+
+# The point of this workflow is not decoration: it proves on every push that the
+# project runs with nothing installed but Python, and that the three domains
+# still honour their contracts. A red badge here means "the demo would break".
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: No third-party dependencies
+        run: |
+          # Fail if requirements.txt declares anything real. Comments and blank
+          # lines are fine; the project must stay standard-library only.
+          if grep -qE '^[[:space:]]*[A-Za-z0-9]' requirements.txt; then
+            echo "requirements.txt declares a dependency; this project must stay stdlib-only"
+            exit 1
+          fi
+          echo "stdlib-only: ok"
+
+      - name: Build the fictional dataset
+        run: python seed.py --reset
+
+      - name: Contract gate (do the three domains still fit?)
+        run: python -m contracts.check
+
+      - name: Test-suite
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Self-test (wiring, invariants, PII sweep)
+        run: python -m app --selftest

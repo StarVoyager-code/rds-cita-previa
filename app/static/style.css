@@ -1,0 +1,196 @@
+:root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #16181d;
+    --muted: #5d6470;
+    --line: #dfe3ea;
+    --accent: #1d5f4f;
+    --accent-ink: #ffffff;
+    --danger: #9b2c2c;
+    --warn-bg: #fdf3d8;
+    --warn-ink: #6b4c00;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20, 22, 28, .06), 0 8px 24px rgba(20, 22, 28, .06);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #14161a;
+        --card: #1c1f25;
+        --ink: #eef1f5;
+        --muted: #a3abb8;
+        --line: #2c313a;
+        --accent: #5ec2a6;
+        --accent-ink: #0d1512;
+        --danger: #f19b9b;
+        --warn-bg: #3a2f12;
+        --warn-ink: #f2d489;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    }
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0 auto;
+    max-width: 900px;
+    padding: 24px 20px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--card); padding: 8px; z-index: 10; }
+
+.top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.logo {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; font-size: 13px; letter-spacing: .02em;
+}
+
+h1 { font-size: 18px; margin: 0; }
+.tagline { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+.langs { display: flex; gap: 6px; }
+
+.langs button {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px;
+}
+
+.langs button[aria-pressed="true"] {
+    border-color: var(--accent); color: var(--accent); font-weight: 600;
+}
+
+.notice {
+    background: var(--warn-bg); color: var(--warn-ink);
+    border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin: 0 0 18px;
+}
+
+.steps {
+    display: flex; gap: 8px; list-style: none; padding: 0;
+    margin: 0 0 18px; counter-reset: step;
+}
+
+.steps li {
+    counter-increment: step; flex: 1;
+    font-size: 12px; color: var(--muted);
+    border-top: 3px solid var(--line); padding-top: 8px;
+}
+
+.steps li::before { content: counter(step) ". "; font-weight: 600; }
+.steps li.active { color: var(--ink); border-top-color: var(--accent); }
+.steps li.done { color: var(--accent); border-top-color: var(--accent); }
+
+.banner {
+    border: 1px solid var(--danger); color: var(--danger);
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
+}
+
+.busy {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--muted); font-size: 14px; margin-bottom: 16px;
+}
+
+.spinner {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--line); border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+}
+
+.card + .card { margin-top: 16px; }
+.card h2 { margin: 0 0 18px; font-size: 17px; }
+.card h3 { margin: 24px 0 6px; font-size: 15px; }
+
+.grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+label small { color: var(--muted); font-weight: 400; font-size: 12px; }
+
+input, select {
+    font: inherit; font-size: 14px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); width: 100%;
+}
+
+input:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+.consent { color: var(--muted); font-size: 12px; margin: 18px 0 14px; }
+
+button {
+    font: inherit; cursor: pointer; border-radius: 10px;
+    padding: 11px 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+}
+
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.danger { color: var(--danger); border-color: var(--danger); }
+button.ghost { background: transparent; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+.chip {
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 10px; font-size: 12px; color: var(--muted);
+}
+
+.slots { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+
+.slots button {
+    width: 100%; text-align: left; display: flex;
+    justify-content: space-between; gap: 12px; align-items: baseline;
+}
+
+.slots .when { font-weight: 600; }
+.slots .where { color: var(--muted); font-size: 13px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.code-block {
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--bg); border: 1px dashed var(--line);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 18px;
+}
+
+.code-block .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.code-block strong { font-size: 24px; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+dt { color: var(--muted); font-size: 13px; }
+dd { margin: 0; font-size: 14px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 520px) {
+    .steps li { font-size: 11px; }
+    .code-block strong { font-size: 20px; }
+}

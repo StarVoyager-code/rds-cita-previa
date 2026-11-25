@@ -1,0 +1,73 @@
+# OWNERSHIP · Reparto de dominios y trazabilidad
+
+> Este fichero es el registro de **quién es responsable de qué**. Se actualiza
+> la misma semana en que cambia algo, no al final. Si hay una discrepancia,
+> manda este documento más el historial de ficheros, no la memoria de nadie.
+
+Reparto acordado el **2026-11-25**.
+
+| Dominio | Alcance | Responsable | Estado |
+|---|---|---|---|
+| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría | *(D1)* | en curso |
+| **D2** | Verificación de seguros (aseguradora simulada) | *(D2)* | pendiente de arranque |
+| **D3** | Directorio de hospitales y motor de franjas | *(D3)* | pendiente de arranque |
+
+---
+
+## Ficheros por dominio
+
+| Dominio | Ficheros propios | Tablas propias |
+|---|---|---|
+| D1 | `app/web.py`, `app/__main__.py`, `app/static/**`, `app/i18n/**`, `app/i18n.py`, `app/services/booking.py`, `app/security.py`, `app/audit.py`, `app/db.py`, `app/config.py`, `app/schema.sql`, `seed.py`, `tests/test_*.py` | `patient`, `appointment`, `audit_log` |
+| D2 | `app/services/insurance/**` | `policy` |
+| D3 | `app/services/scheduling/**` | `hospital`, `slot` |
+
+Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
+`contracts/**` y `tests/contracts/**`.
+
+---
+
+## Registro de entregas
+
+| Fecha | Entrega | Dominio | Notas |
+|---|---|---|---|
+| 2026-11-25 | Modelo de datos, `seed.py` determinista, `ARCHITECTURE.md`, `PRIVACY.md` (borrador), 12 pruebas | D1 | D+2 cumplido |
+| 2026-11-25 | Contratos v1.0/v1.1 (`insurance_v1`, `scheduling_v1`), códigos de error, 32 casos de contrato, `contracts.check`, i18n es/en/zh | D1 | puerta de ensamblaje lista |
+| 2026-11-25 | Implementación de referencia D2/D3 (esqueleto, sin profundidad de negocio) | D1 | **sustituible**: el dueño del dominio puede reescribirla |
+| 2026-11-25 | Orquestación (`booking.py`), HTTP (`web.py`, `__main__.py`), interfaz es/en/zh de una página, 79 pruebas, `README.md` con guion de demo | D1 | D+5 cumplido: flujo completo |
+
+## Registro de sustituciones
+
+Cuando un dominio pasa a estar implementado por su dueño, se anota aquí y en
+`HANDOVER-D2.md` / `HANDOVER-D3.md`:
+
+| Fecha | Dominio | Qué se sustituyó | Autor |
+|---|---|---|---|
+| — | — | — | — |
+
+---
+
+## Criterio de "hecho" por dominio
+
+Un dominio está hecho cuando **las tres** se cumplen:
+
+1. `python -m contracts.check` sale en verde para ese dominio y sin *skips*;
+2. su propietario puede explicar cada regla de negocio que ha escrito;
+3. `HANDOVER-D2.md` / `HANDOVER-D3.md` refleja el estado real (incluidos los
+   límites conocidos).
+
+El punto 2 no es retórica: en la defensa se pregunta por el dominio que cada
+uno firma en este documento.
+
+---
+
+## Nota sobre la implementación de referencia
+
+La versión de referencia de D2 y D3 existe por una razón práctica: el flujo
+completo (D+5) tiene que poder demostrarse aunque un dominio aún no esté
+implementado. **No es la entrega de ese dominio**: cubre el camino feliz y los
+códigos de error, y deja la profundidad de negocio marcada con `TODO(owner)`.
+
+Si el dueño del dominio decide no usarla, se borra. Si decide usarla y
+extenderla, se anota aquí como sustitución (con fecha y autor). Lo que no se
+hace es presentarla como trabajo propio de quien no la escribió.
