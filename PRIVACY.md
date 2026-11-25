@@ -92,10 +92,19 @@ Valores de la demo (configurables en un despliegue real):
 | `audit_log` | 12 meses, ya seudonimizado | Art. 30 RGPD (registro de actividades) |
 | Copia de seguridad | no aplica en la demo (no hay backups) | — |
 
-Mecanismo: una tarea de purga (`python -m app --purge`, `[D+9]`) aplica estos
-plazos y escribe en el registro de auditoría cuántas filas eliminó. La purga no
-es opcional en el diseño: sin ella, "limitación del plazo" sería una promesa
-sin implementación.
+Mecanismo implementado en `app/retention.py` y ejecutable en cualquier momento:
+
+```bash
+python -m app --purge --dry-run   # informa de lo que borraría, sin escribir
+python -m app --purge             # aplica los plazos
+```
+
+La purga libera las franjas a través del contrato de D3 (no escribe `slot` por su
+cuenta), deja una entrada `RETENTION_PURGED` en el registro de auditoría con el
+recuento de filas afectadas, y es idempotente: ejecutarla dos veces seguidas no
+borra nada la segunda vez. Los plazos están cubiertos por pruebas
+(`tests/test_retention.py`), de modo que "limitación del plazo" no es una frase
+en un documento sino un comando que se puede ejecutar y verificar.
 
 ---
 

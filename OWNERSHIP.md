@@ -4,13 +4,21 @@
 > la misma semana en que cambia algo, no al final. Si hay una discrepancia,
 > manda este documento más el historial de ficheros, no la memoria de nadie.
 
-Reparto acordado el **2026-11-25**.
+Reparto acordado el **2026-11-25**. Estado a fecha de la última actualización:
+la columna *GitHub* queda vacía hasta que cada persona confirme su usuario y
+acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 
-| Dominio | Alcance | Responsable | Estado |
-|---|---|---|---|
-| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría | *(D1)* | en curso |
-| **D2** | Verificación de seguros (aseguradora simulada) | *(D2)* | pendiente de arranque |
-| **D3** | Directorio de hospitales y motor de franjas | *(D3)* | pendiente de arranque |
+| Dominio | Alcance | Responsable | GitHub | Estado |
+|---|---|---|---|---|
+| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos | *(D1)* | `@____` | en curso |
+| **D2** | Verificación de seguros (aseguradora simulada) | *(sin asignar)* | `@____` | pendiente de arranque |
+| **D3** | Directorio de hospitales y motor de franjas | *(sin asignar)* | `@____` | pendiente de arranque |
+
+> **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
+> entonces se cambia `(sin asignar)` por su nombre y su usuario de GitHub. La
+> asignación no es papeleo: en la defensa se pregunta por el dominio que cada
+> uno firma aquí, y `git log` dice quién tocó qué. Las dos cosas tienen que
+> contar la misma historia.
 
 ---
 

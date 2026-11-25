@@ -29,7 +29,8 @@ los dos pacientes precargados. La primera vez hay que leerlo; la base se puede
 borrar y regenerar en cualquier momento.
 
 Opciones: `--port 8123`, `--open` (abre el navegador), `--selftest` (comprueba
-el montaje sin arrancar el servidor).
+el montaje sin arrancar el servidor), `--purge` (aplica los plazos de
+conservación de `PRIVACY.md` §3; con `--dry-run` sólo informa).
 
 ## 3. Guion de demostración (3 minutos)
 
@@ -96,6 +97,7 @@ app/            servidor HTTP, interfaz, i18n, orquestación
   db.py         conexión, transacciones, invariantes, barrido de PII
   security.py   HMAC de pólizas, tokens de acceso
   i18n.py       negociación de idioma + catálogos es/en/zh
+  retention.py  plazos de conservación y purga (`--purge`)
   services/     booking.py (D1) · insurance/ (D2) · scheduling/ (D3)
 app/static/     interfaz de una sola página (HTML + CSS + JS, sin frameworks)
 contracts/      interfaces de los tres dominios + puerta de ensamblaje

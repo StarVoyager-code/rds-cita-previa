@@ -81,6 +81,7 @@ flowchart TD
 | `app/services/insurance.py` | Verificación de póliza contra la aseguradora **simulada** | ✅ | Interfaz `InsuranceProvider` → implementación real |
 | `app/services/hospital.py` | Búsqueda de franjas por especialidad / ciudad / ventana temporal | ✅ (sustituido por `scheduling/`) | Interfaz `HospitalDirectory` |
 | `app/services/booking.py` | Transacción: reclamar franja → crear cita → auditar | ✅ | — |
+| `app/retention.py` | Aplica los plazos de conservación de `PRIVACY.md` §3; libera franjas vía el contrato de D3 | ✅ | Cambiar los plazos en las cuatro constantes |
 | `app/web.py` + `app/__main__.py` | HTTP, validación, roles; `python -m app` | ✅ | Cambiar a un framework sin tocar los servicios |
 | `app/static/*` | Interfaz en castellano, inglés y chino | ✅ | — |
 | `tests/*` | 79 pruebas: modelo, flujo, i18n y contratos | ✅ | Crecer con los caminos de fallo de D2/D3 |
