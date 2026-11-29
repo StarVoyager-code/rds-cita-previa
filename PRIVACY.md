@@ -45,6 +45,9 @@ justificar cualquier campo adicional en este documento:
 | Tabla | Dato | Nota de minimización |
 |---|---|---|
 | `policy` | `policy_hash`, `provider`, `status`, `coverage`, `requires_authorization`, `holder_ref` | Registro de la **aseguradora simulada**, no del paciente. `holder_ref` es un pseudónimo derivado del HMAC, nunca el número de póliza. `patient_id` es anulable: el vínculo se rompe al ejercer el borrado. |
+| `d2_settings` | `key`, `value` | Configuración de D2: sólo la fecha de evaluación de las reglas. Ningún dato de paciente. |
+| `d2_waiting_period` | `policy_hash`, `covered_from` | Carencia de la póliza **simulada**. La clave es el mismo HMAC de `policy`; las filas se borran en cascada con la póliza. |
+| `d2_authorization` | `policy_hash`, `specialty`, `valid_until` | Autorizaciones de la aseguradora simulada. `specialty` revela salud de forma indirecta (§5): va ligada a la póliza, no al paciente, y al ejercer el borrado se rompe el vínculo `policy.patient_id`. |
 | `hospital` | `name`, `city`, `specialties`, `accepted_providers` | Datos de centros **ficticios**, no personales |
 | `slot` | `hospital_id`, `specialty`, `start_at`, `taken` | Disponibilidad. **`specialty` es el único dato sensible indirecto**: ver §5 |
 | `appointment` | `patient_id`, `slot_id`, `status`, `confirmation_code`, fechas | La cita en sí; el código de confirmación es aleatorio y no contiene información del paciente |

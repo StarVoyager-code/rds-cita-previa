@@ -97,7 +97,18 @@ detecta un número en claro en el fichero SQLite, y hay un test que lo comprueba
 
 ## 7. Estado actual y fecha
 
-* Contrato: **v1.0**, congelado desde 2026-11-25.
-* Implementación de referencia: mínima (camino feliz + códigos de error).
-* Punto de control acordado: **2026-11-27 (D+2)** con el contrato en verde o un
-  mensaje diciendo en qué punto está.
+* Contrato: **v1.0**, congelado desde 2026-11-25 (sin cambios).
+* Implementación: **propia de D2** desde 2026-11-29, en
+  `app/services/insurance/demo.py`; sustituye a la de referencia (anotado en
+  `OWNERSHIP.md`). Reglas `2.0.0`: las mínimas del contrato más **carencia** y
+  **autorización por especialidad con caducidad**, con el orden de
+  comprobación justificado en `app/services/insurance/README.md`.
+* Tablas propias: `d2_settings`, `d2_waiting_period`, `d2_authorization`
+  (documentadas en `PRIVACY.md`).
+* Pruebas: 11 casos de contrato en verde + 23 propios en `tests/insurance/`.
+* Datos de demo: `python -m app.services.insurance.demo_data` después de
+  `python seed.py --reset`.
+* Límites conocidos: sin copago ni red de proveedores; fecha de evaluación
+  única (no la fecha de la cita); carencia de póliza entera, no por
+  especialidad; los datos de demo de D2 se cargan con un comando aparte
+  mientras `seed.py` no los llame.
