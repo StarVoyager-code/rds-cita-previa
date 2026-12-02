@@ -11,7 +11,7 @@ acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 | Dominio | Alcance | Responsable | GitHub | Estado |
 |---|---|---|---|---|
 | **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos | *(D1)* | `@____` | en curso |
-| **D2** | Verificación de seguros (aseguradora simulada) | *(sin asignar)* | `@____` | pendiente de arranque |
+| **D2** | Verificación de seguros (aseguradora simulada) | David | `@davidpill47` | implementado (reglas 2.0.0) |
 | **D3** | Directorio de hospitales y motor de franjas | *(sin asignar)* | `@____` | pendiente de arranque |
 
 > **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
@@ -43,6 +43,7 @@ Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
 | 2026-11-25 | Contratos v1.0/v1.1 (`insurance_v1`, `scheduling_v1`), códigos de error, 32 casos de contrato, `contracts.check`, i18n es/en/zh | D1 | puerta de ensamblaje lista |
 | 2026-11-25 | Implementación de referencia D2/D3 (esqueleto, sin profundidad de negocio) | D1 | **sustituible**: el dueño del dominio puede reescribirla |
 | 2026-11-25 | Orquestación (`booking.py`), HTTP (`web.py`, `__main__.py`), interfaz es/en/zh de una página, 79 pruebas, `README.md` con guion de demo | D1 | D+5 cumplido: flujo completo |
+| 2026-11-29 | Implementación de D2: reglas 2.0.0, tablas `d2_*`, 23 pruebas propias (`tests/insurance/`), datos de demo, README del dominio | D2 | contrato en verde, sin *skips* |
 
 ## Registro de sustituciones
 
@@ -51,7 +52,7 @@ Cuando un dominio pasa a estar implementado por su dueño, se anota aquí y en
 
 | Fecha | Dominio | Qué se sustituyó | Autor |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-11-29 | D2 | Implementación de referencia de `app/services/insurance/demo.py` sustituida por la de D2 (carencia, autorización por especialidad con caducidad, tablas `d2_*`, 23 pruebas propias, datos de demo) | David |
 
 ---
 
