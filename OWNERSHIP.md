@@ -44,6 +44,8 @@ Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
 | 2026-11-25 | Implementación de referencia D2/D3 (esqueleto, sin profundidad de negocio) | D1 | **sustituible**: el dueño del dominio puede reescribirla |
 | 2026-11-25 | Orquestación (`booking.py`), HTTP (`web.py`, `__main__.py`), interfaz es/en/zh de una página, 79 pruebas, `README.md` con guion de demo | D1 | D+5 cumplido: flujo completo |
 | 2026-11-29 | Implementación de D2: reglas 2.0.0, tablas `d2_*`, 23 pruebas propias (`tests/insurance/`), datos de demo, README del dominio | D2 | contrato en verde, sin *skips* |
+| 2026-12-02 | Revisión e integración de D2 en `main` (merge `--no-ff`): gate verde 32/32, 114 pruebas, contratos y ficheros de D1 sin tocar | D1 | revisión previa a la integración |
+| 2026-12-02 | `seed.py` invoca los datos de demo del dominio (`demo_data.load`) dentro de su transacción; guion de demo actualizado con las tres pólizas nuevas | D1 | la demo sigue siendo un solo comando |
 
 ## Registro de sustituciones
 

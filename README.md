@@ -44,7 +44,8 @@ Todo lo de abajo está pensado para hacerse en directo, sin escribir comandos.
 | 4 | **Fallo 1 · póliza no válida**: alias `Lince-02`, póliza `BETA-2002` | Aviso "tu póliza no está en vigor". No se ha guardado nada del paciente. |
 | 5 | **Fallo 2 · sin huecos**: alias `Lince-03`, póliza `ALFA-1001`, especialidad **Genética Clínica**, ventana **3 días** | Aviso "no hay huecos en los próximos 3 días". Los hay a partir del día 11: la ventana es el problema, no la agenda. |
 | 6 | **Fallo 3 · el hospital rechaza la aseguradora**: alias `Lince-04`, póliza `GAMMA-3001`, especialidad **Rehabilitación** | Aviso "Clínica Ficticia Altamira no trabaja con Aseguradora Gamma Demo". Solo ese centro ofrece Rehabilitación y solo acepta Alfa. |
-| 7 | **Extra**: póliza `BETA-2001` (necesita autorización) y `ALFA-1002` (no cubre Cardiología) | Dos avisos distintos: autorización previa y cobertura insuficiente. |
+| 7 | **Extra (reglas de D2)**: póliza `ALFA-1003` (en carencia), `BETA-2001` + **Dermatología** (autorización concedida) y `BETA-2001` + **Traumatología** (autorización caducada) | Tres respuestas distintas: póliza que aún no cubre, cita concedida gracias a la autorización, y autorización caducada |
+| 7b | Y las dos básicas: `BETA-2001` + Cardiología (sin autorización) y `ALFA-1002` (no cubre Cardiología) | Dos avisos: autorización previa y cobertura insuficiente |
 | 8 | Volver a la cita del paso 3 → *Cancelar cita* | Pasa a `CANCELLED` y el hueco vuelve a estar disponible. |
 | 9 | *Borrar mis datos* | Desaparecen paciente y cita; el registro de auditoría se conserva con un seudónimo. |
 | 10 | Abrir `http://127.0.0.1:8000/api/health` | `invariants: []`, `pii: []` — la comprobación de integridad y de privacidad, en vivo. |
@@ -55,10 +56,17 @@ Números de póliza de demostración (todos ficticios):
 |---|---|---|---|
 | `ALFA-1001` | Seguros Ficticios Alfa | activa, todo cubierto | camino feliz |
 | `ALFA-1002` | Seguros Ficticios Alfa | activa, solo Dermatología | cobertura insuficiente |
+| `ALFA-1003` | Seguros Ficticios Alfa | activa, **en carencia** (30 días) | póliza que aún no cubre · D2 |
 | `BETA-2001` | Mutua Simulada Beta | activa, requiere autorización | autorización previa |
+| `BETA-2001` + Dermatología | Mutua Simulada Beta | autorización válida (90 días) | la autorización desbloquea la cita · D2 |
+| `BETA-2001` + Traumatología | Mutua Simulada Beta | autorización caducada | vuelve a bloquear · D2 |
 | `BETA-2002` | Mutua Simulada Beta | caducada | póliza no vigente |
 | `GAMMA-3001` | Aseguradora Gamma Demo | activa | rechazo del hospital |
 | `GAMMA-3002` | Aseguradora Gamma Demo | suspendida | póliza no vigente |
+
+Las filas marcadas `· D2` las aporta el dominio de seguros con su propio módulo
+de datos de demo; `seed.py` lo invoca dentro de su transacción, así que
+`python seed.py --reset` sigue siendo el único comando necesario.
 
 ## 4. API (JSON, misma máquina)
 

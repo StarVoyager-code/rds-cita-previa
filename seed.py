@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import importlib
 import json
 import random
 import sqlite3
@@ -27,6 +28,13 @@ import sys
 from pathlib import Path
 
 from app import audit, config, db, security
+
+# Optional per-domain demo data. A domain that grows rules which need their own
+# rows (D2: waiting periods, authorisations) can export `load(conn, as_of,
+# digest)`; seed.py calls it inside its own transaction so the demo stays a
+# single command. Absent modules are simply skipped: the reference setup must
+# still work with a bare checkout.
+DOMAIN_DEMO_MODULES: tuple[str, ...] = ("app.services.insurance.demo_data",)
 
 RNG_SEED = 42
 MORNING = ("09:00", "10:30", "12:00")
@@ -85,6 +93,7 @@ class SeedResult:
     stats: dict[str, int]
     tokens: dict[str, str]
     booked: list[tuple[str, str, str]]
+    demo: dict[str, dict[str, int]] = dataclasses.field(default_factory=dict)
 
 
 def _confirmation_code(rng: random.Random) -> str:
@@ -212,6 +221,20 @@ def seed(
             stats["policies"] += 1
             policy_ids[number] = int(cur.lastrowid or 0)
 
+    # Domains may add their own demo rows here. Runs inside this transaction, so
+    # `seed.py --reset` stays the single command the README promises.
+    demo_loaded: dict[str, dict[str, int]] = {}
+    for module_name in DOMAIN_DEMO_MODULES:
+        try:
+            module = importlib.import_module(module_name)
+        except ModuleNotFoundError:
+            continue
+        counts = dict(module.load(conn, reference, security.hash_insurance) or {})
+        demo_loaded[module_name] = counts
+        stats["audit"] += 1
+        audit.write(conn, "seed", audit.SEED_LOADED, f"demo:{module_name}",
+                    detail=json.dumps(counts, ensure_ascii=False))
+
     tokens: dict[str, str] = {}
     patient_ids: dict[str, int] = {}
     for alias, birth_year, city, insurance in DEMO_PATIENTS:
@@ -269,13 +292,14 @@ def seed(
     audit.write(conn, "seed", audit.SEED_LOADED, f"db:{config.db_path().name}",
                 detail=json.dumps(stats, ensure_ascii=False))
 
-    return SeedResult(stats=stats, tokens=tokens, booked=booked)
+    return SeedResult(stats=stats, tokens=tokens, booked=booked, demo=demo_loaded)
 
 
 def _print_summary(
     stats: dict[str, int],
     tokens: dict[str, str],
     booked: list[tuple[str, str, str]],
+    demo: dict[str, dict[str, int]] | None = None,
 ) -> None:
     print()
     print("Seed complete")
@@ -299,6 +323,32 @@ def _print_summary(
         print("Pre-booked appointments (use them to test conflict detection):")
         for alias, code, where in booked:
             print(f"  {code}  {alias}  {where}")
+    for module_name, counts in (demo or {}).items():
+        print()
+        print(f"Domain demo data from {module_name}:")
+        for key, value in counts.items():
+            print(f"  {key:<24} {value}")
+        print("  (see the domain README for the extra demo policy numbers)")
+
+
+def _plaintext_targets() -> tuple[str, ...]:
+    """Every insurance number that must not appear in the database file.
+
+    Includes the ones a domain contributes through its optional demo module:
+    the gate has to cover the data that actually ended up in the database, not
+    just the ones this file knows about.
+    """
+    numbers = [number for number, *_rest in POLICIES]
+    for module_name in DOMAIN_DEMO_MODULES:
+        try:
+            module = importlib.import_module(module_name)
+        except ModuleNotFoundError:
+            continue
+        for attribute in ("WAITING_POLICY", "AUTH_POLICY"):
+            value = getattr(module, attribute, None)
+            if isinstance(value, str) and value not in numbers:
+                numbers.append(value)
+    return tuple(numbers)
 
 
 def _assert_no_plaintext(numbers: tuple[str, ...]) -> list[str]:
@@ -344,13 +394,13 @@ def main(argv: list[str] | None = None) -> int:
             result = seed(conn, reference, random.Random(RNG_SEED))
         problems = db.verify_invariants(conn)
         problems += db.pii_report(conn)
-        problems += _assert_no_plaintext(tuple(p[0] for p in POLICIES))
+        problems += _assert_no_plaintext(_plaintext_targets())
         if problems:
             print("\nPROBLEMS:")
             for problem in problems:
                 print(f"  - {problem}")
             return 1
-        _print_summary(result.stats, result.tokens, result.booked)
+        _print_summary(result.stats, result.tokens, result.booked, result.demo)
         print("\nInvariants: OK")
         return 0
     finally:
