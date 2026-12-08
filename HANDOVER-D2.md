@@ -106,9 +106,9 @@ detecta un número en claro en el fichero SQLite, y hay un test que lo comprueba
 * Tablas propias: `d2_settings`, `d2_waiting_period`, `d2_authorization`
   (documentadas en `PRIVACY.md`).
 * Pruebas: 11 casos de contrato en verde + 23 propios en `tests/insurance/`.
-* Datos de demo: `python -m app.services.insurance.demo_data` después de
-  `python seed.py --reset`.
+* Datos de demo: los carga `python seed.py --reset` (D1 conectó el seed el
+  2026-12-02); `python -m app.services.insurance.demo_data --today …` sólo
+  hace falta para cambiar la fecha de evaluación.
 * Límites conocidos: sin copago ni red de proveedores; fecha de evaluación
   única (no la fecha de la cita); carencia de póliza entera, no por
-  especialidad; los datos de demo de D2 se cargan con un comando aparte
-  mientras `seed.py` no los llame.
+  especialidad.

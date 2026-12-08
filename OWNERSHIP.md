@@ -46,6 +46,8 @@ Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
 | 2026-11-29 | Implementación de D2: reglas 2.0.0, tablas `d2_*`, 23 pruebas propias (`tests/insurance/`), datos de demo, README del dominio | D2 | contrato en verde, sin *skips* |
 | 2026-12-02 | Revisión e integración de D2 en `main` (merge `--no-ff`): gate verde 32/32, 114 pruebas, contratos y ficheros de D1 sin tocar | D1 | revisión previa a la integración |
 | 2026-12-02 | `seed.py` invoca los datos de demo del dominio (`demo_data.load`) dentro de su transacción; guion de demo actualizado con las tres pólizas nuevas | D1 | la demo sigue siendo un solo comando |
+| 2026-12-08 | Accesibilidad de la interfaz: spinner oculto en reposo, foco al cambiar de pantalla, paso actual y nombre traducido de la barra, errores por campo, movimiento reducido, mensaje `{last4}` sin sustituir, paso de confirmación antes de reservar, aviso al cancelar, vuelta al alias si ya está en uso, mensajes por campo y campo marcado a la vista, revisión de todos los campos; `ACCESIBILIDAD.md`; 23 pruebas (`tests/accessibility/`) | D1 (aportación de David) | pendiente de revisión de D1 |
+| 2026-12-08 | Arreglos en ficheros de D1 acordados en el grupo: `holder_ref` de 8 caracteres (el seed fallaba al azar), año de nacimiento sin 2026 fijo (`schema.sql` y formulario), póliza con espacio en lugar de guion (`security.py`), alias comprobado al pulsar "Solicitar cita" (`booking.match`, test de D1 ajustado); 8 pruebas (`tests/test_robustness.py`, `tests/test_flow.py`) | D1 (aportación de David) | pendiente de revisión de D1 |
 
 ## Registro de sustituciones
 

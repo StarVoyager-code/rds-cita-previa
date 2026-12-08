@@ -7,7 +7,8 @@
 > externas. Interfaz en **castellano, inglés y chino**.
 
 Proyecto de la asignatura. Lee también `PRIVACY.md` (qué se guarda y qué no),
-`ARCHITECTURE.md` (cómo está montado) y `EQUIPO.md` (reparto en tres dominios).
+`ARCHITECTURE.md` (cómo está montado), `EQUIPO.md` (reparto en tres dominios) y
+`ACCESIBILIDAD.md` (accesibilidad de la interfaz, WCAG 2.1 AA).
 
 ---
 
@@ -40,13 +41,13 @@ Todo lo de abajo está pensado para hacerse en directo, sin escribir comandos.
 |---|---|---|
 | 1 | Abrir `http://127.0.0.1:8000` | Formulario único. Arriba a la derecha, tres idiomas: **es / en / zh**. Cambiar de idioma no recarga ni pierde lo escrito. |
 | 2 | Rellenar: alias `Lince-01`, año `1990`, ciudad **Madrid**, especialidad **Cardiología**, póliza `ALFA-1001`, ventana **7 días** → *Solicitar cita* | La barra de pasos avanza sola: seguro ✓, huecos encontrados. |
-| 3 | Elegir el primer hueco | Cita confirmada con código `RDS-XXXXXX`. El código es lo único que el paciente necesita guardar. |
+| 3 | Elegir el primer hueco → revisar el resumen → *Confirmar cita* | Elegir un hueco no reserva nada: primero se revisa (paso 4 de la barra). Al confirmar, cita con código `RDS-XXXXXX`, lo único que el paciente necesita guardar. |
 | 4 | **Fallo 1 · póliza no válida**: alias `Lince-02`, póliza `BETA-2002` | Aviso "tu póliza no está en vigor". No se ha guardado nada del paciente. |
 | 5 | **Fallo 2 · sin huecos**: alias `Lince-03`, póliza `ALFA-1001`, especialidad **Genética Clínica**, ventana **3 días** | Aviso "no hay huecos en los próximos 3 días". Los hay a partir del día 11: la ventana es el problema, no la agenda. |
 | 6 | **Fallo 3 · el hospital rechaza la aseguradora**: alias `Lince-04`, póliza `GAMMA-3001`, especialidad **Rehabilitación** | Aviso "Clínica Ficticia Altamira no trabaja con Aseguradora Gamma Demo". Solo ese centro ofrece Rehabilitación y solo acepta Alfa. |
 | 7 | **Extra (reglas de D2)**: póliza `ALFA-1003` (en carencia), `BETA-2001` + **Dermatología** (autorización concedida) y `BETA-2001` + **Traumatología** (autorización caducada) | Tres respuestas distintas: póliza que aún no cubre, cita concedida gracias a la autorización, y autorización caducada |
 | 7b | Y las dos básicas: `BETA-2001` + Cardiología (sin autorización) y `ALFA-1002` (no cubre Cardiología) | Dos avisos: autorización previa y cobertura insuficiente |
-| 8 | Volver a la cita del paso 3 → *Cancelar cita* | Pasa a `CANCELLED` y el hueco vuelve a estar disponible. |
+| 8 | Volver a la cita del paso 3 → *Cancelar cita* | Pasa a `CANCELLED`: el título cambia a «Cita cancelada», un aviso confirma que el hueco vuelve a estar disponible y el botón se desactiva. |
 | 9 | *Borrar mis datos* | Desaparecen paciente y cita; el registro de auditoría se conserva con un seudónimo. |
 | 10 | Abrir `http://127.0.0.1:8000/api/health` | `invariants: []`, `pii: []` — la comprobación de integridad y de privacidad, en vivo. |
 
@@ -88,7 +89,7 @@ eso añadir un idioma es añadir un JSON y no tocar Python.
 ## 5. Pruebas y puerta de ensamblaje
 
 ```bash
-python -m unittest discover -s tests -t .   # 79 pruebas
+python -m unittest discover -s tests -t .   # 145 pruebas
 python -m contracts.check                   # ¿encajan los tres dominios?
 ```
 

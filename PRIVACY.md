@@ -186,6 +186,10 @@ impacto (art. 35 RGPD). Fuera del alcance de una demo docente, y así consta en
   disco y control de acceso al sistema de ficheros.
 * No se implementa portabilidad (art. 20) ni oposición (art. 21): no aplican a
   un prototipo sin datos reales.
+* El servidor dice si un alias ya está en uso al pulsar «Solicitar cita», así que
+  alguien podría probar alias para saber si existen. Ya ocurría antes al
+  confirmar la cita; el alias es un seudónimo y no identifica a nadie por sí
+  solo. Un sistema real lo evitaría con cuentas autenticadas.
 * La clave HMAC vive en `data/.secret`: quien tenga el proyecto **y** la clave
   puede verificar números de póliza. Es el compromiso habitual entre
   verificabilidad y secreto, y está documentado en `ARCHITECTURE.md` §8.

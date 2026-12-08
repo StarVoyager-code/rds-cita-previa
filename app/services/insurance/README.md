@@ -72,8 +72,15 @@ se borran en cascada si se borra la póliza.
 ## Datos de demo
 
 ```bash
-python seed.py --reset
-python -m app.services.insurance.demo_data        # fecha de evaluación: hoy
+python seed.py --reset        # carga también los datos de D2 (desde el 2026-12-02)
+```
+
+`seed.py` llama a `demo_data.load()` dentro de su transacción, con la misma
+fecha de referencia. El comando propio sigue sirviendo para mover la fecha de
+evaluación sin regenerar nada:
+
+```bash
+python -m app.services.insurance.demo_data --today 2026-12-16
 ```
 
 No modifica ninguna póliza de `seed.py`: el guion de demo general sigue igual.
@@ -107,6 +114,6 @@ ningún número de póliza en claro).
 * **La carencia es de la póliza entera.** Por especialidad haría falta un
   código de error nuevo, porque `SPECIALTY_NOT_COVERED` mostraría la cobertura
   y confundiría al paciente.
-* **Los datos de demo se cargan con un comando aparte** mientras `seed.py` no
-  llame a `demo_data.load()` (la función no abre transacción, así que se puede
-  llamar desde dentro de la de `seed.py`).
+* **Los datos de demo dependen de `seed.py`:** `demo_data.load()` necesita las
+  pólizas que crea el seed (por eso no abre transacción: se ejecuta dentro de
+  la suya).

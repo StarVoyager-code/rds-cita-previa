@@ -78,8 +78,8 @@ Eso es lo que permite que un dominio se reescriba entero sin tocar D1.
 | **2026-11-27 (D+2)** | **cada dominio con su contrato en verde o un mensaje de estado** | todos |
 | 2026-11-30 (D+5) | flujo completo demostrable (los tres dominios ensamblados) | D1 + los otros dos |
 | 2026-12-04 (D+9) | caminos de fallo, privacidad, pruebas completas | todos |
-| 2026-12-07 (D+12) | congelación de funcionalidad: a partir de aquí sólo se corrige | todos |
-| 2026-12-08 (D+13) | entrega y defensa | todos |
+| 2026-12-13 | congelación de funcionalidad: a partir de aquí sólo se corrige (propuesta, actualizada el 2026-12-08) | todos |
+| **2026-12-16** | entrega y defensa (antes 2026-12-08; fecha actualizada en el grupo) | todos |
 
 **Regla del punto de control**: no hace falta tener el dominio terminado el
 día 27. Hace falta **decir en qué punto está**. Un mensaje de dos líneas vale

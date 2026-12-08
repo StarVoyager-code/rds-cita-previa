@@ -84,7 +84,7 @@ flowchart TD
 | `app/retention.py` | Aplica los plazos de conservación de `PRIVACY.md` §3; libera franjas vía el contrato de D3 | ✅ | Cambiar los plazos en las cuatro constantes |
 | `app/web.py` + `app/__main__.py` | HTTP, validación, roles; `python -m app` | ✅ | Cambiar a un framework sin tocar los servicios |
 | `app/static/*` | Interfaz en castellano, inglés y chino | ✅ | — |
-| `tests/*` | 79 pruebas: modelo, flujo, i18n y contratos | ✅ | Crecer con los caminos de fallo de D2/D3 |
+| `tests/*` | 145 pruebas: modelo, flujo, i18n, contratos, reglas de D2 (`tests/insurance/`), accesibilidad (`tests/accessibility/`) y robustez (`tests/test_robustness.py`) | ✅ | Crecer con los caminos de fallo de D2/D3 |
 
 ---
 
@@ -92,7 +92,8 @@ flowchart TD
 
 ```
 1. Admisión        POST /api/appointments  (formulario único)
-   └─ valida alias/birth_year/city/número de seguro (formato)
+   ├─ valida alias/birth_year/city/número de seguro (formato)
+   └─ ALIAS_EN_USO            → 409  el alias ya existe (se avisa aquí, antes de elegir hueco)
 2. Verificación    insurance.verify(hash(número))
    ├─ PÓLIZA_DESCONOCIDA      → 400  "No encontramos esa póliza"
    ├─ PÓLIZA_NO_VIGENTE       → 409  EXPIRED / SUSPENDED
@@ -101,6 +102,8 @@ flowchart TD
 3. Emparejamiento  hospital.search(especialidad, ciudad, ventana)
    ├─ HOSPITAL_NO_ACEPTA_ASEGURADORA → 409  accepted_providers
    └─ SIN_FRANJAS             → 404  "No hay huecos en la ventana pedida"
+   Revisión (sólo interfaz): elegir un hueco no reserva nada; el paciente
+   revisa el resumen y sólo «Confirmar cita» llama a la reserva
 4. Reserva         booking.create(...)  dentro de BEGIN IMMEDIATE
    ├─ FRANJA_OCUPADA          → 409  UPDATE ... WHERE taken = 0 devuelve 0 filas
    └─ OK → código de confirmación RDS-XXXXXX
