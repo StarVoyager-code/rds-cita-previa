@@ -45,9 +45,17 @@ class InvalidInsuranceNumber(DomainError):
         super().__init__("INVALID_POLICY_FORMAT")
 
 
+_SPACE_FOR_HYPHEN = re.compile(r"^([A-Za-z]{2,6})[\s\u00a0]+(?=\d)")
+
+
 def normalize_insurance(raw: str) -> str:
-    """Uppercase and drop spaces so 'alfa - 1001' and 'ALFA-1001' are equal."""
-    return _SPACES.sub("", raw or "").upper()
+    """Uppercase and drop spaces so 'alfa - 1001', 'ALFA 1001' and 'ALFA-1001' are equal.
+
+    A space between the letters and the digits is read as the hyphen: people
+    copy the number from a card where the hyphen is often printed as a gap.
+    """
+    value = _SPACE_FOR_HYPHEN.sub(r"\1-", (raw or "").strip())
+    return _SPACES.sub("", value).upper()
 
 
 def validate_insurance(raw: str) -> str:

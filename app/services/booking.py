@@ -108,6 +108,10 @@ def parse_intake(payload: dict[str, Any], today: dt.date | None = None) -> Intak
 def match(conn: sqlite3.Connection, payload: dict[str, Any]) -> dict[str, Any]:
     """Verify the policy and return candidate slots. Stores nothing personal."""
     intake = parse_intake(payload)
+    # Say it now, not after the patient has chosen and reviewed a slot. book()
+    # keeps its own check: another patient can take the alias in between.
+    if conn.execute("SELECT 1 FROM patient WHERE alias = ?", (intake.alias,)).fetchone():
+        raise DomainError("ALIAS_TAKEN", {"alias": intake.alias})
     catalog = implementations.hospital_directory(conn).catalog()
     if intake.city not in catalog.cities:
         raise DomainError("VALIDATION_ERROR", {"field": "city"})

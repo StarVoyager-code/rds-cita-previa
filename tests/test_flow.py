@@ -174,9 +174,18 @@ class FlowTest(unittest.TestCase):
         match = booking.match(self.conn, intake(alias="Lince-01"))
         booking.book(self.conn, intake(alias="Lince-01"), match["candidates"][0]["slot_ref"])
 
-        second = booking.match(self.conn, intake(alias="Lince-01"))
+        # Refused as soon as the form is sent, before choosing a slot (2026-12-08;
+        # until then it was only refused on booking).
         with self.assertRaises(DomainError) as raised:
-            booking.book(self.conn, intake(alias="Lince-01"), second["candidates"][0]["slot_ref"])
+            booking.match(self.conn, intake(alias="Lince-01"))
+        self.assertEqual(raised.exception.code, "ALIAS_TAKEN")
+
+    def test_alias_taken_between_match_and_booking_is_still_refused(self) -> None:
+        first = booking.match(self.conn, intake(alias="Lince-01"))
+        second = booking.match(self.conn, intake(alias="Lince-01"))
+        booking.book(self.conn, intake(alias="Lince-01"), first["candidates"][0]["slot_ref"])
+        with self.assertRaises(DomainError) as raised:
+            booking.book(self.conn, intake(alias="Lince-01"), second["candidates"][1]["slot_ref"])
         self.assertEqual(raised.exception.code, "ALIAS_TAKEN")
 
     # -- cancel and erasure ------------------------------------------------
@@ -190,7 +199,9 @@ class FlowTest(unittest.TestCase):
         cancelled = booking.cancel_appointment(self.conn, code, token)
         self.assertEqual(cancelled["status"], "CANCELLED")
 
-        again = booking.match(self.conn, intake())
+        # Another patient looks for slots (since 2026-12-08 the same alias is
+        # refused at match time, and it would have been refused on booking anyway).
+        again = booking.match(self.conn, intake(alias="Nutria-02"))
         self.assertIn(slot_ref, [candidate["slot_ref"] for candidate in again["candidates"]])
 
     def test_erasure_removes_personal_data_and_keeps_the_audit_trail(self) -> None:

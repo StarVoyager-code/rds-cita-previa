@@ -96,6 +96,18 @@ class SeedResult:
     demo: dict[str, dict[str, int]] = dataclasses.field(default_factory=dict)
 
 
+def holder_ref(digest: str) -> str:
+    """Pseudonymous insurer-side reference derived from the keyed digest.
+
+    Never built from the insurance number itself: a "REF-" prefix must not
+    smuggle the plaintext back into the file. Eight hex characters, not ten:
+    with ten, about one key in ten produced a run of nine digits somewhere
+    (e.g. "REF-5565026600") that db.pii_report() flags as a phone number, and
+    `seed.py --reset` failed at random on a fresh data/.secret.
+    """
+    return "REF-" + digest[:8].upper()
+
+
 def _confirmation_code(rng: random.Random) -> str:
     return "RDS-" + "".join(rng.choice(CODE_ALPHABET) for _ in range(6))
 
@@ -210,10 +222,7 @@ def seed(
                 status,
                 json.dumps(list(coverage), ensure_ascii=False),
                 needs_auth,
-                # Pseudonymous insurer-side reference derived from the keyed
-                # digest. Never build this from the number itself: a "REF-"
-                # prefix must not smuggle the plaintext back into the file.
-                "REF-" + security.hash_insurance(number)[:10].upper(),
+                holder_ref(security.hash_insurance(number)),
                 now,
             ),
         )

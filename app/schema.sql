@@ -20,7 +20,9 @@ CREATE TABLE IF NOT EXISTS patient (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     alias               TEXT    NOT NULL UNIQUE
                                 CHECK (length(alias) BETWEEN 3 AND 32),
-    birth_year          INTEGER NOT NULL CHECK (birth_year BETWEEN 1900 AND 2026),
+    -- Upper bound = current year, checked in booking.parse_intake(): a CHECK
+    -- cannot read the clock, and a fixed 2026 would reject valid years from 2027.
+    birth_year          INTEGER NOT NULL CHECK (birth_year >= 1900),
     city                TEXT    NOT NULL CHECK (length(city) BETWEEN 2 AND 40),
     insurance_id_hash   TEXT    NOT NULL CHECK (length(insurance_id_hash) = 64),
     insurance_last4     TEXT    NOT NULL CHECK (length(insurance_last4) = 4),
