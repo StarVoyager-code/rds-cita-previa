@@ -171,6 +171,21 @@ class PageStructureTest(unittest.TestCase):
         for checkbox in ("a11y-contrast", "a11y-motion"):
             self.assertEqual(_by_id(self.page, checkbox).attrs.get("type"), "checkbox")
 
+    def test_plain_language_help_is_always_visible(self) -> None:  # WCAG 3.1.3 / 3.2.6
+        help_box = _by_id(self.page, "help")
+        self.assertIsNotNone(help_box, "no plain-language help")
+        self.assertNotIn("hidden", help_box.attrs)
+        self.assertFalse(any(a.attrs.get("id", "").startswith("view-") for a in help_box.ancestors()),
+                         "the help must not live inside one screen: same place on every screen")
+        details = [n for n in help_box.walk() if n.tag == "details"]
+        self.assertEqual(len(details), 1, "one collapsible block")
+        self.assertNotIn("open", details[0].attrs, "closed until the patient asks for it")
+        summary = next(n for n in details[0].children if n.tag == "summary")
+        self.assertEqual(summary.attrs.get("data-i18n"), "help.title")
+        terms = [n.attrs.get("data-i18n") for n in help_box.walk() if n.tag == "dt"]
+        for term in ("help.waiting.term", "help.auth.term", "help.policy.term", "help.window.term"):
+            self.assertIn(term, terms)
+
     def test_every_text_key_of_the_page_is_translated(self) -> None:  # WCAG 3.1.2
         keys = {n.attrs.get(a) for n in self.page.walk() for a in ("data-i18n", "data-i18n-label") if n.attrs.get(a)}
         for locale in LOCALES:
@@ -200,7 +215,7 @@ class StylesheetTest(unittest.TestCase):
     def test_small_controls_reach_44px(self) -> None:  # WCAG 2.5.5 (AAA) / 2.5.8 (AA)
         # Measured in a browser (ACCESIBILIDAD.md): everything else is already
         # taller than 44 px; these three rules are what got the rest there.
-        for selector in (r"\.langs button", r"input, select", r"\.skip:focus"):
+        for selector in (r"\.langs button", r"input, select", r"\.skip:focus", r"\.help summary"):
             block = re.search(selector + r"\s*\{([^}]*)\}", self.css)
             self.assertIsNotNone(block, selector)
             self.assertIn("min-height: 44px", block.group(1), selector)
