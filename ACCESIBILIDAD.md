@@ -24,6 +24,8 @@
 | 2.4.7 Foco visible | Contorno de 2 px en campos y botones | `style.css` |
 | 3.1.1 / 3.1.2 Idioma | `<html lang>` cambia con es / en / zh y cada botón de idioma lleva su `lang`, así el lector pronuncia bien | `applyI18n()`, `renderLangs()` |
 | 3.3.1 Identificación de errores | El mensaje se anuncia (`role="alert"`); el campo culpable queda con `aria-invalid` (y borde rojo visible), enlazado al mensaje con `aria-describedby` y con el foco | `showError()` |
+| 3.1.3 Palabras poco frecuentes (AAA) | Desplegable «¿Dudas con alguna palabra?» con *alias*, *póliza*, *ventana temporal*, *carencia*, *autorización previa* y *código de confirmación* explicados en una frase, en los tres idiomas | `index.html` (`#help`) |
+| 3.2.6 Ayuda consistente (A, WCAG 2.2) | Ese desplegable está fuera de las pantallas, siempre en el mismo sitio (al final), disponible en el formulario, los huecos, la revisión y la cita | `index.html` (`#help`) |
 | 3.3.4 Prevención de errores | Elegir un hueco no reserva nada: una pantalla de revisión muestra fecha, centro, especialidad, alias y póliza (····1001) y sólo «Confirmar cita» guarda los datos; además la cita se puede cancelar | `selectSlot()`, `book()` |
 | 3.3.3 Sugerencias ante errores | Cada campo tiene su propio mensaje que dice cómo corregirlo ("Revisa el año de nacimiento: 4 cifras, entre 1900 y el año actual") en lugar de "Revisa los campos marcados" | `showError()`, claves `error.field.*` |
 | 3.3.2 Etiquetas o instrucciones | Ayudas visibles bajo el alias y el número de póliza | `index.html` |
@@ -126,12 +128,18 @@ todo está traducido a es / en / zh.
     reducir animaciones. Para que el tamaño escale, todos los tamaños de letra
     pasaron de píxeles a `rem`; la rejilla del formulario, la barra de pasos,
     los huecos y los datos de la cita se recolocan cuando el texto crece.
+15. **Glosario en lenguaje claro.** Un único desplegable nativo (`<details>`)
+    al final de la página, cerrado hasta que se pulsa: se abre con ratón o con
+    Intro, el lector de pantalla anuncia si está abierto o cerrado y mide 44
+    px. Dentro, cada palabra con su explicación. Además de las palabras del
+    formulario explica las dos reglas de D2 que más pueden extrañar al
+    paciente (carencia y autorización previa).
 
 ---
 
 ## 4. Cómo se ha comprobado
 
-**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 31
+**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 32
 pruebas con la biblioteca estándar que leen el HTML, el CSS, el JavaScript y
 los catálogos: idioma declarado, enlace de salto, etiqueta en cada campo,
 regiones de aviso, títulos enfocables, nombre traducido de la barra de pasos,
@@ -165,6 +173,10 @@ con el modo oscuro del sistema, traducción, que se recuerda al recargar y que
 18 combinaciones de pantalla y ancho con el texto al 150 %, con y sin contraste
 alto: ningún desplazamiento horizontal, nada fuera de la pantalla y todos los
 elementos pulsables de al menos 44×44 px.
+
+**Glosario:** comprobaciones en Chrome (disponible en las 4 pantallas, cerrado
+al cargar, se abre y se cierra con Intro, traducido, 44 px) y la
+medición de las 18 combinaciones repetida con el texto normal y al 150 %.
 
 **Recomendado antes de la demo (manual, 5 minutos):** recorrer el flujo sólo
 con el teclado y, en macOS, con VoiceOver (Cmd+F5).

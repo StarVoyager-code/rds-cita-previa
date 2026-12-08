@@ -50,6 +50,7 @@ Todo lo de abajo está pensado para hacerse en directo, sin escribir comandos.
 | 8 | Volver a la cita del paso 3 → *Cancelar cita* | Pasa a `CANCELLED`: el título cambia a «Cita cancelada», un aviso confirma que el hueco vuelve a estar disponible y el botón se desactiva. |
 | 9 | *Borrar mis datos* | Desaparecen paciente y cita; el registro de auditoría se conserva con un seudónimo. |
 | 9b | Botón **Accesibilidad** (arriba a la derecha) → *Muy grande* y *Contraste alto* | La página entera se adapta, se recuerda al recargar y *Restablecer* la deja como estaba. Es nativo: sin plugins de terceros. |
+| 9c | Al final de la página, abrir «¿Dudas con alguna palabra?» | Las palabras del trámite (póliza, carencia, autorización previa…) explicadas en lenguaje claro, en el idioma activo. Mismo sitio en todas las pantallas. |
 | 10 | Abrir `http://127.0.0.1:8000/api/health` | `invariants: []`, `pii: []` — la comprobación de integridad y de privacidad, en vivo. |
 
 Números de póliza de demostración (todos ficticios):
@@ -90,7 +91,7 @@ eso añadir un idioma es añadir un JSON y no tocar Python.
 ## 5. Pruebas y puerta de ensamblaje
 
 ```bash
-python -m unittest discover -s tests -t .   # 153 pruebas
+python -m unittest discover -s tests -t .   # 154 pruebas
 python -m contracts.check                   # ¿encajan los tres dominios?
 ```
 
