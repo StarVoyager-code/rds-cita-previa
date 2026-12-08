@@ -12,11 +12,15 @@
 |---|---|---|
 | 1.3.1 Información y relaciones | Cada campo está dentro de su `<label>`; el paso actual de la barra se expone con `aria-current="step"`, no sólo con color | `index.html`, `setPhase()` |
 | 1.4.3 Contraste mínimo | Todo el texto supera 4,5:1 en tema claro y oscuro (medido: de 5,6:1 a 8,6:1) | `style.css` |
+| 1.4.4 Cambio de tamaño del texto | Con el navegador al 200 % (equivale a 640 px de ancho) no se pierde ni se corta nada; además, el botón Accesibilidad sube el texto al 125 % o al 150 % y todos los tamaños están en `rem`, así que también siguen el tamaño de letra configurado en el navegador | `style.css`; medido (§4) |
+| 1.4.6 Contraste mejorado (AAA) | Con «Contraste alto» del botón Accesibilidad, todo el texto supera 7:1, en claro y en oscuro | `style.css` (`data-contrast`) |
+| 1.4.10 Ajuste del contenido | A 320 px (móvil pequeño o zoom al 400 %) no hay desplazamiento horizontal ni elementos fuera de la pantalla: el formulario pasa a una columna y los botones se apilan | `style.css`; medido (§4) |
 | 2.1.1 Teclado | Sólo controles nativos (`input`, `select`, `button`): todo se usa con Tab, Mayús+Tab, Intro y espacio | `index.html`, `app.js` |
 | 2.2.2 Pausar, detener, ocultar | El indicador de carga sólo aparece mientras se carga: `[hidden]` siempre gana a la regla `display` | `style.css` |
-| 2.3.3 Animación por interacciones | Con "reducir movimiento" activado en el sistema, el spinner no gira | `style.css` |
+| 2.3.3 Animación por interacciones | Con "reducir movimiento" activado en el sistema, o con «Reducir animaciones» en el botón Accesibilidad, el spinner no gira | `style.css` |
 | 2.4.1 Evitar bloques | Enlace para saltar al formulario, visible al recibir el foco | `index.html` |
 | 2.4.3 Orden del foco | Al cambiar de pantalla (huecos, revisión, cita confirmada, vuelta al formulario) el foco va al título de la nueva sección; al cargar la página no se mueve | `show()` |
+| 2.5.8 Tamaño del objetivo (AA, WCAG 2.2) y 2.5.5 (AAA) | Todo lo que se pulsa mide al menos 44×44 px: botones de idioma, campos, desplegables, huecos, botones y el enlace de salto | `style.css`; medido (§4) |
 | 2.4.7 Foco visible | Contorno de 2 px en campos y botones | `style.css` |
 | 3.1.1 / 3.1.2 Idioma | `<html lang>` cambia con es / en / zh y cada botón de idioma lleva su `lang`, así el lector pronuncia bien | `applyI18n()`, `renderLangs()` |
 | 3.3.1 Identificación de errores | El mensaje se anuncia (`role="alert"`); el campo culpable queda con `aria-invalid` (y borde rojo visible), enlazado al mensaje con `aria-describedby` y con el foco | `showError()` |
@@ -28,7 +32,35 @@
 
 ---
 
-## 2. Cambios del 2026-12-08
+## 2. Botón «Accesibilidad» (preferencias de visualización)
+
+En la cabecera, junto a los idiomas, un botón abre un panel con:
+
+| Opción | Valores | Para quién |
+|---|---|---|
+| Tamaño del texto | Normal · Grande (125 %) · Muy grande (150 %) | Personas mayores o con baja visión |
+| Tema | Como el sistema · Claro · Oscuro | Sensibilidad a la luz |
+| Contraste alto | Negro sobre blanco (o al revés en oscuro), bordes de 2 px, todo por encima de 7:1 | Baja visión, pantallas al sol |
+| Reducir animaciones | Detiene el spinner aunque el sistema no lo pida | Mareos, dificultades de atención |
+| Restablecer | Vuelve a los valores por defecto | Todos |
+
+**Es nativo, no un "overlay" de terceros.** Los widgets de accesibilidad que se
+instalan con un script externo no arreglan los problemas de fondo y a veces
+estorban a los lectores de pantalla; además, la política de seguridad de la
+app sólo admite scripts propios. Aquí el panel complementa una base que ya
+cumple WCAG 2.1 AA.
+
+**Cómo funciona.** Cada opción pone un atributo en `<html>` (`data-text`,
+`data-theme`, `data-contrast`, `data-motion`) y `style.css` reacciona a él. Se
+recuerda sólo en ese navegador (`localStorage`, protegido con `try/catch` por
+si está desactivado) y se aplica antes de pintar la página. El panel es un
+desplegable accesible: el botón indica si está abierto (`aria-expanded`), al
+abrirlo el foco va a su título, Esc lo cierra y devuelve el foco al botón, y
+todo está traducido a es / en / zh.
+
+---
+
+## 3. Cambios del 2026-12-08
 
 1. **Spinner siempre visible (fallo).** `.busy { display: flex }` anulaba el
    atributo `hidden`, así que el indicador giraba sin parar aunque no se
@@ -84,12 +116,22 @@
     "no cubre la especialidad", "no hay huecos" y "póliza no en vigor" llevan
     al campo que hay que cambiar, y la póliza admite como máximo 19
     caracteres con mayúsculas automáticas en el móvil.
+13. **Zoom, móvil y tamaño de los botones.** Medido en 6 pantallas (formulario,
+    error, huecos, revisión, cita y cita cancelada) a 1280, 640 y 320 px:
+    nunca hay desplazamiento horizontal ni elementos fuera de la pantalla, y
+    nada medía menos de 24 px (nivel AA ya cumplido). Para llegar al nivel
+    AAA (44 px) se subió la altura mínima de los botones de idioma (34 px), de
+    los campos y desplegables (41-43 px) y del enlace de salto.
+14. **Botón «Accesibilidad»** (§2): tamaño del texto, tema, contraste alto y
+    reducir animaciones. Para que el tamaño escale, todos los tamaños de letra
+    pasaron de píxeles a `rem`; la rejilla del formulario, la barra de pasos,
+    los huecos y los datos de la cita se recolocan cuando el texto crece.
 
 ---
 
-## 3. Cómo se ha comprobado
+## 4. Cómo se ha comprobado
 
-**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 23
+**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 31
 pruebas con la biblioteca estándar que leen el HTML, el CSS, el JavaScript y
 los catálogos: idioma declarado, enlace de salto, etiqueta en cada campo,
 regiones de aviso, títulos enfocables, nombre traducido de la barra de pasos,
@@ -110,17 +152,35 @@ la barra en los tres idiomas, movimiento reducido y ningún error de
 JavaScript). El script no está en el repositorio porque el proyecto no admite
 dependencias externas.
 
+**Zoom, móvil y tamaño de los botones:** las 6 pantallas medidas con Chrome a
+1280 px, 640 px (zoom al 200 %) y 320 px (móvil o zoom al 400 %), 18 casos:
+desplazamiento horizontal, elementos que se salen y tamaño de cada elemento
+pulsable. Resultado: ningún desplazamiento, nada fuera de la pantalla y todos
+los elementos pulsables de al menos 44×44 px.
+
+**Botón «Accesibilidad»:** 30 comprobaciones en Chrome (abrir y cerrar con
+ratón y con Esc, foco, cada opción y su efecto real en la página, combinaciones
+con el modo oscuro del sistema, traducción, que se recuerda al recargar y que
+«Restablecer» lo deja todo como estaba). Además se repitió la medición de las
+18 combinaciones de pantalla y ancho con el texto al 150 %, con y sin contraste
+alto: ningún desplazamiento horizontal, nada fuera de la pantalla y todos los
+elementos pulsables de al menos 44×44 px.
+
 **Recomendado antes de la demo (manual, 5 minutos):** recorrer el flujo sólo
 con el teclado y, en macOS, con VoiceOver (Cmd+F5).
 
 ---
 
-## 4. Límites conocidos
+## 5. Límites conocidos
 
 * No se ha probado con personas usuarias ni con lectores de pantalla de
   Windows (NVDA, JAWS).
-* El zoom al 200 % y el ajuste a 320 px de ancho (1.4.4, 1.4.10) no se han
-  verificado formalmente; el diseño usa una rejilla adaptable y `viewport`.
-* No hay tema de alto contraste propio; se respeta el modo oscuro del sistema.
+* A 320 px la barra de pasos parte sus etiquetas en dos líneas ("2." /
+  "Seguro"): se lee bien, pero es lo más apretado de la página.
+* El contraste por defecto cumple AA (4,5:1); el nivel AAA (7:1) se consigue
+  activando «Contraste alto».
+* WCAG 1.4.8 (presentación visual, AAA) sólo se cubre en parte: hay control de
+  tamaño, colores y contraste e interlineado de 1,5, pero las líneas pueden
+  superar los 80 caracteres en pantallas anchas.
 * El código de confirmación (`RDS-XXXXXX`) lo lee cada lector a su manera
   (letra a letra o en bloque).

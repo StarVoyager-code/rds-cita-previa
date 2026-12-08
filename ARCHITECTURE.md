@@ -84,7 +84,7 @@ flowchart TD
 | `app/retention.py` | Aplica los plazos de conservación de `PRIVACY.md` §3; libera franjas vía el contrato de D3 | ✅ | Cambiar los plazos en las cuatro constantes |
 | `app/web.py` + `app/__main__.py` | HTTP, validación, roles; `python -m app` | ✅ | Cambiar a un framework sin tocar los servicios |
 | `app/static/*` | Interfaz en castellano, inglés y chino | ✅ | — |
-| `tests/*` | 145 pruebas: modelo, flujo, i18n, contratos, reglas de D2 (`tests/insurance/`), accesibilidad (`tests/accessibility/`) y robustez (`tests/test_robustness.py`) | ✅ | Crecer con los caminos de fallo de D2/D3 |
+| `tests/*` | 153 pruebas: modelo, flujo, i18n, contratos, reglas de D2 (`tests/insurance/`), accesibilidad (`tests/accessibility/`) y robustez (`tests/test_robustness.py`) | ✅ | Crecer con los caminos de fallo de D2/D3 |
 
 ---
 
