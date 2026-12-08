@@ -14,7 +14,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
         --bg: #14161a;
         --card: #1c1f25;
         --ink: #eef1f5;
@@ -29,6 +29,78 @@
     }
 }
 
+/* ---------------------------------------------------------------------------
+   Display preferences (Accessibility button, app.js): each choice is a data-*
+   attribute on <html>. Native, no third-party overlay; remembered per browser.
+   --------------------------------------------------------------------------- */
+
+/* Theme chosen by hand (the same dark palette as the system one above). */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14161a;
+    --card: #1c1f25;
+    --ink: #eef1f5;
+    --muted: #a3abb8;
+    --line: #2c313a;
+    --accent: #5ec2a6;
+    --accent-ink: #0d1512;
+    --danger: #f19b9b;
+    --warn-bg: #3a2f12;
+    --warn-ink: #f2d489;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+html[data-theme="light"] { color-scheme: light; }
+
+/* High contrast (WCAG 1.4.6, AAA: at least 7:1), light and dark. */
+html[data-contrast="high"] {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --ink: #000000;
+    --muted: #262626;
+    --line: #000000;
+    --accent: #004d3d;
+    --accent-ink: #ffffff;
+    --danger: #8a0000;
+    --warn-bg: #fff3c4;
+    --warn-ink: #3b2a00;
+    --shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-contrast="high"]:not([data-theme="light"]) {
+        --bg: #000000;
+        --card: #000000;
+        --ink: #ffffff;
+        --muted: #e0e0e0;
+        --line: #ffffff;
+        --accent: #8ff0d4;
+        --accent-ink: #000000;
+        --danger: #ff9e9e;
+        --warn-bg: #2e2400;
+        --warn-ink: #ffe48a;
+    }
+}
+html[data-contrast="high"][data-theme="dark"] {
+    --bg: #000000;
+    --card: #000000;
+    --ink: #ffffff;
+    --muted: #e0e0e0;
+    --line: #ffffff;
+    --accent: #8ff0d4;
+    --accent-ink: #000000;
+    --danger: #ff9e9e;
+    --warn-bg: #2e2400;
+    --warn-ink: #ffe48a;
+}
+html[data-contrast="high"] input,
+html[data-contrast="high"] select,
+html[data-contrast="high"] button,
+html[data-contrast="high"] .card { border-width: 2px; }
+html[data-contrast="high"] :focus-visible { outline-width: 3px; }
+
+/* Text size: everything is in rem, so the whole page scales. */
+html[data-text="lg"] { font-size: 125%; }
+html[data-text="xl"] { font-size: 150%; }
+
 * { box-sizing: border-box; }
 
 /* The hidden attribute must always win. Without this, a rule such as
@@ -42,7 +114,7 @@ body {
     padding: 24px 20px 64px;
     background: var(--bg);
     color: var(--ink);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .sr-only {
@@ -52,7 +124,10 @@ body {
 }
 
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: 8px; top: 8px; background: var(--card); padding: 8px; z-index: 10; }
+.skip:focus {
+    left: 8px; top: 8px; background: var(--card); padding: 8px 12px; z-index: 10;
+    min-height: 44px; display: inline-flex; align-items: center;
+}
 
 .top {
     display: flex; align-items: flex-start; justify-content: space-between;
@@ -63,19 +138,46 @@ body {
 
 .logo {
     display: grid; place-items: center;
-    width: 44px; height: 44px; border-radius: 12px;
+    width: 2.75rem; height: 2.75rem; border-radius: 12px; flex: none; /* grows with the text */
     background: var(--accent); color: var(--accent-ink);
-    font-weight: 700; font-size: 13px; letter-spacing: .02em;
+    font-weight: 700; font-size: 0.8125rem; letter-spacing: .02em;
 }
 
-h1 { font-size: 18px; margin: 0; }
-.tagline { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+h1 { font-size: 1.125rem; margin: 0; }
+.tagline { margin: 2px 0 0; color: var(--muted); font-size: 0.8125rem; }
 
-.langs { display: flex; gap: 6px; }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.a11y-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; border-radius: 999px; padding: 6px 14px; font-size: 0.8125rem;
+    white-space: nowrap;
+}
+.a11y-toggle .icon { font-weight: 700; }
+.a11y-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+.a11y-panel { margin-bottom: 16px; }
+.a11y-panel fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+.a11y-panel legend { font-weight: 600; font-size: 0.875rem; margin-bottom: 8px; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+label.choice {
+    flex-direction: row; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 14px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px;
+    font-weight: 400; font-size: 0.875rem;
+}
+label.choice:has(input:checked) { border-color: var(--accent); font-weight: 600; }
+input[type="radio"], input[type="checkbox"] {
+    width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; margin: 0;
+    flex: none; accent-color: var(--accent);
+}
 
 .langs button {
     border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px;
+    border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.8125rem;
+    min-height: 44px; min-width: 44px; /* WCAG 2.5.5 (AAA): 44x44 px targets */
+    white-space: nowrap; /* "中文" must not break into two lines with big text */
 }
 
 .langs button[aria-pressed="true"] {
@@ -84,17 +186,17 @@ h1 { font-size: 18px; margin: 0; }
 
 .notice {
     background: var(--warn-bg); color: var(--warn-ink);
-    border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin: 0 0 18px;
+    border-radius: var(--radius); padding: 10px 14px; font-size: 0.8125rem; margin: 0 0 18px;
 }
 
 .steps {
-    display: flex; gap: 8px; list-style: none; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0;
     margin: 0 0 18px; counter-reset: step;
 }
 
 .steps li {
-    counter-increment: step; flex: 1;
-    font-size: 12px; color: var(--muted);
+    counter-increment: step; flex: 1 1 4.5rem; min-width: 0; overflow-wrap: anywhere;
+    font-size: 0.75rem; color: var(--muted);
     border-top: 3px solid var(--line); padding-top: 8px;
 }
 
@@ -104,20 +206,20 @@ h1 { font-size: 18px; margin: 0; }
 
 .banner {
     border: 1px solid var(--danger); color: var(--danger);
-    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 0.875rem;
 }
 
 /* Successes (cancelled, data deleted): announced politely, never in red.
    The element stays in the DOM while empty so screen readers announce it. */
 .status-ok {
     border: 1px solid var(--accent); color: var(--accent);
-    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 0.875rem;
 }
 .status-ok:empty { border: 0; padding: 0; margin: 0; }
 
 .busy {
     display: flex; align-items: center; gap: 10px;
-    color: var(--muted); font-size: 14px; margin-bottom: 16px;
+    color: var(--muted); font-size: 0.875rem; margin-bottom: 16px;
 }
 
 .spinner {
@@ -128,10 +230,12 @@ h1 { font-size: 18px; margin: 0; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* WCAG 2.3.3: respect the system setting "reduce motion". */
+/* WCAG 2.3.3: respect the system setting "reduce motion"... */
 @media (prefers-reduced-motion: reduce) {
     .spinner { animation: none; }
 }
+/* ...and the same choice made in the Accessibility panel. */
+html[data-motion="reduce"] .spinner { animation: none; }
 
 /* Section titles receive focus by script when the view changes (WCAG 2.4.3);
    they are not interactive, so they do not need a focus ring. */
@@ -143,19 +247,20 @@ h2[tabindex="-1"]:focus { outline: none; }
 }
 
 .card + .card { margin-top: 16px; }
-.card h2 { margin: 0 0 18px; font-size: 17px; }
-.card h3 { margin: 24px 0 6px; font-size: 15px; }
+.card h2 { margin: 0 0 18px; font-size: 1.0625rem; }
+.card h3 { margin: 24px 0 6px; font-size: 0.9375rem; }
 
 .grid {
     display: grid; gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr));
 }
 
-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
-label small { color: var(--muted); font-weight: 400; font-size: 12px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; font-weight: 600; }
+label small { color: var(--muted); font-weight: 400; font-size: 0.75rem; }
 
 input, select {
-    font: inherit; font-size: 14px; padding: 10px 12px;
+    min-height: 44px; /* WCAG 2.5.5 (AAA): 44 px targets, also on mobile */
+    font: inherit; font-size: 0.875rem; padding: 10px 12px;
     border: 1px solid var(--line); border-radius: 10px;
     background: var(--bg); color: var(--ink); width: 100%;
 }
@@ -169,7 +274,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] {
     border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger);
 }
 
-.consent { color: var(--muted); font-size: 12px; margin: 18px 0 14px; }
+.consent { color: var(--muted); font-size: 0.75rem; margin: 18px 0 14px; }
 
 button {
     font: inherit; cursor: pointer; border-radius: 10px;
@@ -185,20 +290,20 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 
 .chip {
     border: 1px solid var(--line); border-radius: 999px;
-    padding: 4px 10px; font-size: 12px; color: var(--muted);
+    padding: 4px 10px; font-size: 0.75rem; color: var(--muted);
 }
 
 .slots { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 
 .slots button {
-    width: 100%; text-align: left; display: flex;
+    width: 100%; text-align: left; display: flex; flex-wrap: wrap;
     justify-content: space-between; gap: 12px; align-items: baseline;
 }
 
 .slots .when { font-weight: 600; }
-.slots .where { color: var(--muted); font-size: 13px; }
+.slots .where { color: var(--muted); font-size: 0.8125rem; }
 
-.muted { color: var(--muted); font-size: 13px; }
+.muted { color: var(--muted); font-size: 0.8125rem; }
 
 .code-block {
     display: flex; flex-direction: column; gap: 4px;
@@ -206,18 +311,20 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     border-radius: 12px; padding: 14px 16px; margin-bottom: 18px;
 }
 
-.code-block .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.code-block strong { font-size: 24px; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.code-block .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.code-block strong { font-size: 1.5rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
-dt { color: var(--muted); font-size: 13px; }
-dd { margin: 0; font-size: 14px; }
+dt { color: var(--muted); font-size: 0.8125rem; }
+dd { margin: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
-footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+footer { margin-top: 24px; color: var(--muted); font-size: 0.75rem; }
 
 @media (max-width: 520px) {
-    .steps li { font-size: 11px; }
-    .code-block strong { font-size: 20px; }
+    .steps li { font-size: 0.6875rem; }
+    dl { grid-template-columns: 1fr; gap: 2px 0; }
+    dd { margin-bottom: 8px; }
+    .code-block strong { font-size: 1.25rem; }
 }

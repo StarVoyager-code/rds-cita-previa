@@ -13,6 +13,7 @@ const LOCALES = { es: 'es-ES', en: 'en-GB', zh: 'zh-CN' };
 const TOKEN_KEY = 'rds.token';
 const CODE_KEY = 'rds.code';
 const LANG_KEY = 'rds.lang';
+const PREFS_KEY = 'rds.display';
 
 const store = {
     lang: 'es',
@@ -481,8 +482,95 @@ async function deleteData() {
     }
 }
 
+/* ------------------------------------------------------------- display --- */
+// Display preferences (Accessibility button): text size, theme, high contrast
+// and reduced motion. Native, no third-party overlay. Each choice becomes a
+// data-* attribute on <html> that style.css reacts to; it is remembered in
+// this browser only (localStorage), like the language.
+const PREF_DEFAULTS = { text: '', theme: '', contrast: false, motion: false };
+
+function loadPrefs() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+        return Object.assign({}, PREF_DEFAULTS, saved);
+    } catch (error) {
+        return Object.assign({}, PREF_DEFAULTS);
+    }
+}
+
+function savePrefs(prefs) {
+    try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch (error) {
+        // Storage disabled (private mode): the choice still applies to this visit.
+    }
+}
+
+function applyPrefs(prefs) {
+    const root = document.documentElement;
+    const set = (name, value) => (value ? root.setAttribute(`data-${name}`, value) : root.removeAttribute(`data-${name}`));
+    set('text', ['lg', 'xl'].includes(prefs.text) ? prefs.text : '');
+    set('theme', ['light', 'dark'].includes(prefs.theme) ? prefs.theme : '');
+    set('contrast', prefs.contrast ? 'high' : '');
+    set('motion', prefs.motion ? 'reduce' : '');
+}
+
+function syncPrefsForm(prefs) {
+    document.querySelectorAll('input[name="a11y-text"]').forEach((input) => {
+        input.checked = input.value === (prefs.text || '');
+    });
+    document.querySelectorAll('input[name="a11y-theme"]').forEach((input) => {
+        input.checked = input.value === (prefs.theme || '');
+    });
+    $('a11y-contrast').checked = Boolean(prefs.contrast);
+    $('a11y-motion').checked = Boolean(prefs.motion);
+}
+
+function readPrefsForm() {
+    const checked = (name) => {
+        const input = document.querySelector(`input[name="${name}"]:checked`);
+        return input ? input.value : '';
+    };
+    return {
+        text: checked('a11y-text'),
+        theme: checked('a11y-theme'),
+        contrast: $('a11y-contrast').checked,
+        motion: $('a11y-motion').checked,
+    };
+}
+
+function openA11yPanel(open) {
+    $('a11y-panel').hidden = !open;
+    $('a11y-toggle').setAttribute('aria-expanded', String(open));
+    // Opening moves to the panel title; closing returns to the button.
+    (open ? $('a11y-title') : $('a11y-toggle')).focus();
+}
+
+function initPrefs() {
+    syncPrefsForm(loadPrefs());
+    $('a11y-toggle').addEventListener('click', () => openA11yPanel($('a11y-panel').hidden));
+    $('a11y-close').addEventListener('click', () => openA11yPanel(false));
+    $('a11y-panel').addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') openA11yPanel(false);
+    });
+    $('a11y-panel').addEventListener('change', () => {
+        const prefs = readPrefsForm();
+        applyPrefs(prefs);
+        savePrefs(prefs);
+    });
+    $('a11y-reset').addEventListener('click', () => {
+        syncPrefsForm(PREF_DEFAULTS);
+        applyPrefs(PREF_DEFAULTS);
+        savePrefs(PREF_DEFAULTS);
+    });
+}
+
+// As early as possible, so the page does not flash in the default look.
+applyPrefs(loadPrefs());
+
 /* ---------------------------------------------------------------- boot --- */
 async function boot() {
+    initPrefs();
     try {
         store.meta = await api('/api/catalog');
         const saved = localStorage.getItem(LANG_KEY);

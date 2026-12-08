@@ -83,15 +83,31 @@ def _contrast(a: str, b: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-def _palettes(css: str) -> dict[str, dict[str, str]]:
-    """Colour variables of the light theme and of the dark-mode override."""
-    def variables(block: str) -> dict[str, str]:
-        return dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;", block))
+def _variables(css: str, selector: str) -> dict[str, str]:
+    """Colour variables declared in the rule whose selector is exactly ``selector``."""
+    block = re.search(re.escape(selector) + r"\s*\{(.*?)\}", css, re.S)
+    if block is None:
+        return {}
+    return dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;", block.group(1)))
 
-    light = variables(re.search(r":root\s*\{(.*?)\}", css, re.S).group(1))
-    dark_block = re.search(r"prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{(.*?)\}", css, re.S)
-    dark = dict(light, **variables(dark_block.group(1))) if dark_block else {}
-    return {"claro": light, "oscuro": dark}
+
+def _palettes(css: str) -> dict[str, dict[str, str]]:
+    """Every theme a patient can end up with: system or chosen, normal or high contrast."""
+    light = _variables(css, ":root")
+    dark = dict(light, **_variables(css, 'html[data-theme="dark"]'))
+    return {
+        "claro": light,
+        "oscuro": dark,
+        "contraste alto claro": dict(light, **_variables(css, 'html[data-contrast="high"]')),
+        "contraste alto oscuro": dict(dark, **_variables(css, 'html[data-contrast="high"][data-theme="dark"]')),
+    }
+
+
+TEXT_PAIRS = (
+    ("ink", "card"), ("ink", "bg"), ("muted", "card"), ("muted", "bg"),
+    ("accent-ink", "accent"), ("accent", "card"), ("accent", "bg"), ("danger", "card"),
+    ("danger", "bg"), ("warn-ink", "warn-bg"),
+)
 
 
 class PageStructureTest(unittest.TestCase):
@@ -138,6 +154,30 @@ class PageStructureTest(unittest.TestCase):
             heading = next(n for n in section.walk() if n.tag == "h2")
             self.assertEqual(heading.attrs.get("tabindex"), "-1", view)
 
+    def test_display_preferences_panel(self) -> None:  # WCAG 4.1.2 / 1.4.4 / 1.4.6
+        toggle = _by_id(self.page, "a11y-toggle")
+        self.assertEqual(toggle.tag, "button")
+        self.assertEqual(toggle.attrs.get("aria-expanded"), "false")
+        self.assertEqual(toggle.attrs.get("aria-controls"), "a11y-panel")
+        panel = _by_id(self.page, "a11y-panel")
+        self.assertIn("hidden", panel.attrs)
+        self.assertEqual(panel.attrs.get("aria-labelledby"), "a11y-title")
+        self.assertEqual(_by_id(self.page, "a11y-title").attrs.get("tabindex"), "-1")
+        radios = {}
+        for node in panel.walk():
+            if node.tag == "input" and node.attrs.get("type") == "radio":
+                radios.setdefault(node.attrs.get("name"), []).append(node.attrs.get("value"))
+        self.assertEqual(radios, {"a11y-text": ["", "lg", "xl"], "a11y-theme": ["", "light", "dark"]})
+        for checkbox in ("a11y-contrast", "a11y-motion"):
+            self.assertEqual(_by_id(self.page, checkbox).attrs.get("type"), "checkbox")
+
+    def test_every_text_key_of_the_page_is_translated(self) -> None:  # WCAG 3.1.2
+        keys = {n.attrs.get(a) for n in self.page.walk() for a in ("data-i18n", "data-i18n-label") if n.attrs.get(a)}
+        for locale in LOCALES:
+            catalog = json.loads((ROOT / "app" / "i18n" / f"{locale}.json").read_text(encoding="utf-8"))
+            missing = sorted(k for k in keys if not catalog.get(k))
+            self.assertEqual(missing, [], f"{locale}: untranslated keys in index.html")
+
     def test_progress_label_is_translated(self) -> None:  # WCAG 3.1.2 / 4.1.2
         steps = _by_id(self.page, "steps")
         key = steps.attrs.get("data-i18n-label")
@@ -157,23 +197,49 @@ class StylesheetTest(unittest.TestCase):
     def test_invalid_field_is_visible(self) -> None:  # WCAG 3.3.1
         self.assertRegex(self.css, r'input\[aria-invalid="true"\][^{]*\{[^}]*border-color')
 
+    def test_small_controls_reach_44px(self) -> None:  # WCAG 2.5.5 (AAA) / 2.5.8 (AA)
+        # Measured in a browser (ACCESIBILIDAD.md): everything else is already
+        # taller than 44 px; these three rules are what got the rest there.
+        for selector in (r"\.langs button", r"input, select", r"\.skip:focus"):
+            block = re.search(selector + r"\s*\{([^}]*)\}", self.css)
+            self.assertIsNotNone(block, selector)
+            self.assertIn("min-height: 44px", block.group(1), selector)
+
     def test_reduced_motion_stops_the_spinner(self) -> None:  # WCAG 2.3.3 / 2.2.2
         block = re.search(r"prefers-reduced-motion:\s*reduce\)\s*\{(.*?)\}\s*\}", self.css, re.S)
         self.assertIsNotNone(block, "no prefers-reduced-motion rule")
         self.assertIn("animation: none", block.group(1))
 
-    def test_text_contrast_meets_aa_in_both_themes(self) -> None:  # WCAG 1.4.3
-        pairs = (
-            ("ink", "card"), ("ink", "bg"), ("muted", "card"), ("muted", "bg"),
-            ("accent-ink", "accent"), ("accent", "card"), ("accent", "bg"), ("danger", "card"),
-            ("danger", "bg"),
-            ("warn-ink", "warn-bg"),
-        )
+    def test_text_contrast_meets_aa_in_every_theme(self) -> None:  # WCAG 1.4.3
         for theme, colours in _palettes(self.css).items():
             self.assertTrue(colours, f"no colour variables found for the {theme} theme")
-            for fg, bg in pairs:
+            for fg, bg in TEXT_PAIRS:
                 ratio = _contrast(colours[fg], colours[bg])
                 self.assertGreaterEqual(ratio, 4.5, f"{theme}: --{fg} on --{bg} is {ratio:.2f}:1")
+
+    def test_high_contrast_reaches_aaa(self) -> None:  # WCAG 1.4.6 (AAA): 7:1
+        palettes = _palettes(self.css)
+        for theme in ("contraste alto claro", "contraste alto oscuro"):
+            for fg, bg in TEXT_PAIRS:
+                ratio = _contrast(palettes[theme][fg], palettes[theme][bg])
+                self.assertGreaterEqual(ratio, 7.0, f"{theme}: --{fg} on --{bg} is {ratio:.2f}:1")
+
+    def test_system_and_chosen_dark_themes_are_the_same(self) -> None:
+        # The dark palette is written twice (system setting and "Dark" button);
+        # this keeps the two copies from drifting apart.
+        self.assertEqual(_variables(self.css, ':root:not([data-theme="light"])'),
+                         _variables(self.css, 'html[data-theme="dark"]'))
+        self.assertEqual(_variables(self.css, 'html[data-contrast="high"]:not([data-theme="light"])'),
+                         _variables(self.css, 'html[data-contrast="high"][data-theme="dark"]'))
+
+    def test_font_sizes_follow_the_text_size(self) -> None:  # WCAG 1.4.4
+        self.assertIsNone(re.search(r"font-size:\s*[\d.]+px", self.css), "font sizes must be in rem")
+        self.assertIn("font: 1rem/1.5", self.css)
+        self.assertRegex(self.css, r'html\[data-text="lg"\]\s*\{\s*font-size:\s*125%')
+        self.assertRegex(self.css, r'html\[data-text="xl"\]\s*\{\s*font-size:\s*150%')
+
+    def test_reduce_motion_can_also_be_chosen(self) -> None:  # WCAG 2.3.3
+        self.assertRegex(self.css, r'html\[data-motion="reduce"\] \.spinner\s*\{\s*animation:\s*none')
 
 
 class ScriptHooksTest(unittest.TestCase):
@@ -245,6 +311,13 @@ class ScriptHooksTest(unittest.TestCase):
 
     def test_mark_is_cleared_when_the_field_is_edited(self) -> None:  # WCAG 3.3.1
         self.assertIn("addEventListener('input', clearFieldError)", self.js)
+
+    def test_display_preferences_are_remembered_safely(self) -> None:
+        self.assertIn("PREFS_KEY", self.js)
+        save = re.search(r"function savePrefs\(prefs\)\s*\{(.*?)\n\}", self.js, re.S).group(1)
+        self.assertIn("try", save, "localStorage can throw (private mode)")
+        self.assertIn("applyPrefs(loadPrefs());", self.js, "applied before boot, no flash")
+        self.assertIn("'Escape'", self.js, "Esc closes the panel")
 
     def test_choosing_a_slot_does_not_book_it(self) -> None:  # WCAG 3.3.4
         slot_click = re.search(r"button\.addEventListener\('click', \(\) => (\w+)\(candidate\)\)", self.js)

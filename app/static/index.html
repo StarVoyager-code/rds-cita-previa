@@ -18,10 +18,48 @@
             <p class="tagline" data-i18n="app.tagline"></p>
         </div>
     </div>
-    <div class="langs" id="langs" role="group" aria-labelledby="lang-label">
-        <span id="lang-label" class="sr-only" data-i18n="app.language">Idioma</span>
+    <div class="tools">
+        <div class="langs" id="langs" role="group" aria-labelledby="lang-label">
+            <span id="lang-label" class="sr-only" data-i18n="app.language">Idioma</span>
+        </div>
+        <button type="button" class="a11y-toggle" id="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel">
+            <span class="icon" aria-hidden="true">Aa</span>
+            <span data-i18n="a11y.button">Accesibilidad</span>
+        </button>
     </div>
 </header>
+
+<section id="a11y-panel" class="card a11y-panel" hidden aria-labelledby="a11y-title">
+    <h2 id="a11y-title" tabindex="-1" data-i18n="a11y.title">Preferencias de visualización</h2>
+    <fieldset>
+        <legend data-i18n="a11y.text">Tamaño del texto</legend>
+        <div class="choices">
+            <label class="choice"><input type="radio" name="a11y-text" value=""> <span data-i18n="a11y.text.normal">Normal</span></label>
+            <label class="choice"><input type="radio" name="a11y-text" value="lg"> <span data-i18n="a11y.text.lg">Grande</span></label>
+            <label class="choice"><input type="radio" name="a11y-text" value="xl"> <span data-i18n="a11y.text.xl">Muy grande</span></label>
+        </div>
+    </fieldset>
+    <fieldset>
+        <legend data-i18n="a11y.theme">Tema</legend>
+        <div class="choices">
+            <label class="choice"><input type="radio" name="a11y-theme" value=""> <span data-i18n="a11y.theme.system">Como el sistema</span></label>
+            <label class="choice"><input type="radio" name="a11y-theme" value="light"> <span data-i18n="a11y.theme.light">Claro</span></label>
+            <label class="choice"><input type="radio" name="a11y-theme" value="dark"> <span data-i18n="a11y.theme.dark">Oscuro</span></label>
+        </div>
+    </fieldset>
+    <fieldset>
+        <legend data-i18n="a11y.more">Otras ayudas</legend>
+        <div class="choices">
+            <label class="choice"><input type="checkbox" id="a11y-contrast"> <span data-i18n="a11y.contrast">Contraste alto</span></label>
+            <label class="choice"><input type="checkbox" id="a11y-motion"> <span data-i18n="a11y.motion">Reducir animaciones</span></label>
+        </div>
+    </fieldset>
+    <p class="muted" data-i18n="a11y.note">Se guarda sólo en este navegador.</p>
+    <div class="actions">
+        <button type="button" class="ghost" id="a11y-reset" data-i18n="a11y.reset">Restablecer</button>
+        <button type="button" class="primary" id="a11y-close" data-i18n="a11y.close">Cerrar</button>
+    </div>
+</section>
 
 <p class="notice" data-i18n="notice.fictional"></p>
 
