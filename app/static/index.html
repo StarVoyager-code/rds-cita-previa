@@ -25,7 +25,7 @@
 
 <p class="notice" data-i18n="notice.fictional"></p>
 
-<ol class="steps" id="steps" aria-label="progreso">
+<ol class="steps" id="steps" data-i18n-label="steps.label" aria-label="Progreso de la solicitud">
     <li data-step="1"><span data-i18n="step.1.intake"></span></li>
     <li data-step="2"><span data-i18n="step.2.insurance"></span></li>
     <li data-step="3"><span data-i18n="step.3.match"></span></li>
@@ -34,11 +34,12 @@
 </ol>
 
 <div id="banner" class="banner" role="alert" hidden></div>
+<div id="status" class="status-ok" role="status"></div>
 <div id="busy" class="busy" hidden aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="busy-text"></span></div>
 
 <main>
     <section id="view-form" class="card">
-        <h2 data-i18n="form.legend"></h2>
+        <h2 tabindex="-1" data-i18n="form.legend"></h2>
         <form id="form" autocomplete="off" novalidate>
             <div class="grid">
                 <label>
@@ -60,7 +61,7 @@
                 </label>
                 <label>
                     <span data-i18n="form.insurance"></span>
-                    <input id="insurance" name="insurance" type="text" required placeholder="ALFA-1001" autocomplete="off" spellcheck="false">
+                    <input id="insurance" name="insurance" type="text" required maxlength="19" autocapitalize="characters" placeholder="ALFA-1001" autocomplete="off" spellcheck="false">
                     <small data-i18n="form.insurance_help"></small>
                 </label>
                 <label>
@@ -74,15 +75,25 @@
     </section>
 
     <section id="view-slots" class="card" hidden>
-        <h2 data-i18n="step.3.match"></h2>
+        <h2 tabindex="-1" data-i18n="step.3.match"></h2>
         <div id="eligibility" class="chips"></div>
         <p id="refused" class="muted" hidden></p>
         <ul id="slots" class="slots"></ul>
         <button type="button" class="ghost" id="back-to-form" data-i18n="button.back"></button>
     </section>
 
+    <section id="view-confirm" class="card" hidden>
+        <h2 tabindex="-1" data-i18n="confirm.heading"></h2>
+        <dl id="confirm-details"></dl>
+        <p class="muted" data-i18n="confirm.note"></p>
+        <div class="actions">
+            <button type="button" class="primary" id="confirm-booking" data-i18n="button.confirm"></button>
+            <button type="button" class="ghost" id="other-slot" data-i18n="button.other_slot"></button>
+        </div>
+    </section>
+
     <section id="view-done" class="card" hidden>
-        <h2 data-i18n="result.heading"></h2>
+        <h2 tabindex="-1" id="done-heading" data-i18n="result.heading"></h2>
         <div class="code-block">
             <span class="label" data-i18n="result.code"></span>
             <strong id="code"></strong>

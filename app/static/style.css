@@ -31,6 +31,11 @@
 
 * { box-sizing: border-box; }
 
+/* The hidden attribute must always win. Without this, a rule such as
+   `.busy { display: flex }` overrides the browser's [hidden] style and the
+   element stays visible (the spinner used to spin forever). */
+[hidden] { display: none !important; }
+
 body {
     margin: 0 auto;
     max-width: 900px;
@@ -102,6 +107,14 @@ h1 { font-size: 18px; margin: 0; }
     border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
 }
 
+/* Successes (cancelled, data deleted): announced politely, never in red.
+   The element stays in the DOM while empty so screen readers announce it. */
+.status-ok {
+    border: 1px solid var(--accent); color: var(--accent);
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
+}
+.status-ok:empty { border: 0; padding: 0; margin: 0; }
+
 .busy {
     display: flex; align-items: center; gap: 10px;
     color: var(--muted); font-size: 14px; margin-bottom: 16px;
@@ -114,6 +127,15 @@ h1 { font-size: 18px; margin: 0; }
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* WCAG 2.3.3: respect the system setting "reduce motion". */
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+}
+
+/* Section titles receive focus by script when the view changes (WCAG 2.4.3);
+   they are not interactive, so they do not need a focus ring. */
+h2[tabindex="-1"]:focus { outline: none; }
 
 .card {
     background: var(--card); border: 1px solid var(--line);
@@ -140,6 +162,11 @@ input, select {
 
 input:focus, select:focus, button:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* WCAG 3.3.1: the field at fault is visible too, not only announced. */
+input[aria-invalid="true"], select[aria-invalid="true"] {
+    border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger);
 }
 
 .consent { color: var(--muted); font-size: 12px; margin: 18px 0 14px; }

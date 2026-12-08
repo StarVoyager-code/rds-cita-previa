@@ -30,7 +30,8 @@ function t(key, params) {
     const template = store.catalog[key];
     if (template === undefined) return key; // visible failure, never a guess
     if (!params) return template;
-    return template.replace(/\{([a-z_]+)\}/g, (match, name) =>
+    // Digits allowed: {last4} used to be left untouched in the message.
+    return template.replace(/\{([a-z0-9_]+)\}/g, (match, name) =>
         params[name] === undefined || params[name] === null ? match : String(params[name])
     );
 }
@@ -51,7 +52,16 @@ function applyI18n() {
     document.querySelectorAll('[data-i18n]').forEach((node) => {
         node.textContent = t(node.dataset.i18n);
     });
+    // Accessible names that are not visible text (e.g. the progress bar).
+    document.querySelectorAll('[data-i18n-label]').forEach((node) => {
+        node.setAttribute('aria-label', t(node.dataset.i18nLabel));
+    });
     $('version').textContent = store.meta ? t('footer.version', { version: store.meta.version }) : '';
+    if (store.meta) {
+        // Re-translate the "choose an option" entry, keeping the current choice.
+        renderSelectOptions('city', store.meta.cities);
+        renderSelectOptions('specialty', store.meta.specialties);
+    }
     renderWindowOptions();
     renderLangs();
 }
@@ -69,6 +79,9 @@ async function switchLang(lang) {
     await loadLang(lang);
     applyI18n();
     clearBanner();
+    // The review screen is built with t(); rebuild it in the new language
+    // without moving the focus.
+    if (store.selected && !$('view-confirm').hidden) renderConfirmDetails(store.selected);
 }
 
 function renderLangs() {
@@ -92,14 +105,25 @@ function setPhase(index) {
         const step = Number(node.dataset.step);
         node.classList.toggle('done', step < index);
         node.classList.toggle('active', step === index);
+        // WCAG 1.3.1: the current step is announced, not only coloured.
+        if (step === index) node.setAttribute('aria-current', 'step');
+        else node.removeAttribute('aria-current');
     });
 }
 
+// Set to true at the end of boot(): restoring a session on page load must not
+// steal the focus; every later change of view moves it (WCAG 2.4.3).
+let focusOnShow = false;
+
 function show(view) {
-    ['view-form', 'view-slots', 'view-done'].forEach((id) => {
+    ['view-form', 'view-slots', 'view-confirm', 'view-done'].forEach((id) => {
         const node = $(id);
         if (node) node.hidden = id !== view;
     });
+    if (focusOnShow) {
+        const heading = document.querySelector(`#${view} h2`);
+        if (heading) heading.focus();
+    }
 }
 
 function showBanner(text) {
@@ -112,10 +136,57 @@ function clearBanner() {
     const banner = $('banner');
     banner.hidden = true;
     banner.textContent = '';
+    clearFieldErrors();
+    $('status').textContent = '';
+}
+
+// WCAG 4.1.3: a success is announced (role="status") and not styled as an error.
+function showStatus(text) {
+    $('status').textContent = text;
+}
+
+// Errors that belong to one form field even when the server does not say so.
+const FIELD_BY_CODE = {
+    INVALID_POLICY_FORMAT: 'insurance',
+    UNKNOWN_POLICY: 'insurance', // most likely a typo in the number
+    POLICY_NOT_ACTIVE: 'insurance', // another policy may be the way out
+    SPECIALTY_NOT_COVERED: 'specialty',
+    NO_SLOTS_AVAILABLE: 'window_days', // the message suggests a wider window
+    ALIAS_TAKEN: 'alias',
+};
+const FORM_FIELDS = ['alias', 'birth_year', 'city', 'specialty', 'insurance', 'window_days'];
+
+function clearFieldErrors() {
+    FORM_FIELDS.forEach((id) => {
+        const field = $(id);
+        if (!field) return;
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+    });
+}
+
+// The mark disappears as soon as the patient edits that field.
+function clearFieldError(event) {
+    const field = event.target;
+    if (!field || !field.hasAttribute('aria-invalid')) return;
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
 }
 
 function showError(code, params) {
-    showBanner(t(`error.${code}`, params));
+    const fieldId = (params && params.field) || FIELD_BY_CODE[code];
+    // WCAG 3.3.3: say which field is wrong and how to fix it ("year of birth:
+    // 4 digits…") instead of the generic "check the highlighted fields".
+    const specific = code === 'VALIDATION_ERROR' && fieldId ? `error.field.${fieldId}` : null;
+    showBanner(specific && store.catalog[specific] ? t(specific) : t(`error.${code}`, params));
+    // WCAG 3.3.1: mark the field at fault, link it to the message and move the
+    // focus there, so a keyboard or screen-reader user lands on what to fix.
+    const field = fieldId && FORM_FIELDS.includes(fieldId) ? $(fieldId) : null;
+    if (field && !$('view-form').hidden) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', 'banner');
+        field.focus();
+    }
 }
 
 function busy(text) {
@@ -129,6 +200,7 @@ function idle() {
 
 function resetSession() {
     store.intake = null;
+    store.selected = null;
     store.token = '';
     store.code = '';
     sessionStorage.removeItem(TOKEN_KEY);
@@ -163,6 +235,12 @@ function renderSelectOptions(id, values) {
     const select = $(id);
     const previous = select.value;
     select.textContent = '';
+    // No silent default: a patient who does not touch the list must not end up
+    // booking in the first city of the alphabet.
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = t('form.choose');
+    select.appendChild(placeholder);
     values.forEach((value) => {
         const option = document.createElement('option');
         option.value = value;
@@ -195,8 +273,9 @@ function readForm() {
         insurance: $('insurance').value.trim(),
         window_days: $('window_days').value,
     };
-    if (!intake.alias || !intake.birth_year || !intake.insurance) {
-        showError('VALIDATION_ERROR');
+    const missing = ['alias', 'birth_year', 'city', 'specialty', 'insurance'].find((id) => !intake[id]);
+    if (missing) {
+        showError('VALIDATION_ERROR', { field: missing });
         return null;
     }
     return intake;
@@ -243,7 +322,7 @@ function renderSlots(match) {
         where.className = 'where';
         where.textContent = `${candidate.hospital_name} · ${candidate.city} · ${candidate.specialty}`;
         button.append(when, where);
-        button.addEventListener('click', () => book(candidate));
+        button.addEventListener('click', () => selectSlot(candidate));
         item.appendChild(button);
         list.appendChild(item);
     });
@@ -260,20 +339,46 @@ async function submitIntake(event) {
     if (!intake) return;
 
     busy(t('state.verifying'));
+    setPhase(2);
     try {
         const match = await api('/api/match', { method: 'POST', body: JSON.stringify(intake) });
         store.intake = intake;
         renderSlots(match);
     } catch (failure) {
+        setPhase(1);
         showError(failure.code, failure.params);
     } finally {
         idle();
     }
 }
 
+/* ------------------------------------------------------------- review --- */
+// Choosing a slot books nothing: the patient reviews the summary first and
+// only "Confirm appointment" calls the server (WCAG 3.3.4, error prevention).
+function renderConfirmDetails(candidate) {
+    const insurance = ((store.intake && store.intake.insurance) || '').replace(/\s+/g, '');
+    renderRows($('confirm-details'), [
+        ['result.when', fmtDate(candidate.start_at)],
+        ['result.hospital', candidate.hospital_name],
+        ['result.city', candidate.city],
+        ['result.specialty', candidate.specialty],
+        ['result.patient', store.intake && store.intake.alias],
+        ['confirm.policy', insurance ? `····${insurance.slice(-4)}` : ''],
+    ]);
+}
+
+function selectSlot(candidate) {
+    clearBanner();
+    store.selected = candidate;
+    renderConfirmDetails(candidate);
+    show('view-confirm');
+    setPhase(4);
+}
+
 async function book(candidate) {
     clearBanner();
     busy(t('state.confirming'));
+    $('confirm-booking').disabled = true; // a double click must not book twice
     try {
         const result = await api('/api/appointments', {
             method: 'POST',
@@ -283,13 +388,24 @@ async function book(candidate) {
         store.code = result.appointment.code;
         sessionStorage.setItem(TOKEN_KEY, store.token);
         sessionStorage.setItem(CODE_KEY, store.code);
+        store.selected = null;
         renderAppointment(result.appointment);
     } catch (failure) {
+        if (failure.code === 'ALIAS_TAKEN') {
+            // The server only checks the alias when it creates the patient, i.e.
+            // on "Confirm appointment". Take the patient back to the form, on the
+            // field to change, instead of leaving the error on the review screen.
+            store.selected = null;
+            show('view-form');
+            setPhase(1);
+        }
         showError(failure.code, failure.params);
         if (failure.code === 'SLOT_TAKEN' || failure.code === 'HOLD_EXPIRED') {
+            store.selected = null;
             await refreshCandidates();
         }
     } finally {
+        $('confirm-booking').disabled = false;
         idle();
     }
 }
@@ -304,27 +420,33 @@ async function refreshCandidates() {
     }
 }
 
-function renderAppointment(appointment) {
-    $('code').textContent = appointment.code;
-    const details = $('details');
-    details.textContent = '';
-    const rows = [
-        ['result.when', fmtDate(appointment.start_at)],
-        ['result.hospital', appointment.hospital_name],
-        ['result.city', appointment.city],
-        ['result.specialty', appointment.specialty],
-        ['result.patient', appointment.patient_alias],
-    ];
+function renderRows(list, rows) {
+    list.textContent = '';
     rows.forEach(([key, value]) => {
         if (!value) return;
         const dt = document.createElement('dt');
         dt.textContent = t(key);
         const dd = document.createElement('dd');
         dd.textContent = value;
-        details.append(dt, dd);
+        list.append(dt, dd);
     });
+}
+
+function renderAppointment(appointment) {
+    $('code').textContent = appointment.code;
+    renderRows($('details'), [
+        ['result.when', fmtDate(appointment.start_at)],
+        ['result.hospital', appointment.hospital_name],
+        ['result.city', appointment.city],
+        ['result.specialty', appointment.specialty],
+        ['result.patient', appointment.patient_alias],
+    ]);
 
     const cancelled = appointment.status === 'CANCELLED';
+    // The title must say what happened: "Appointment cancelled", not "confirmed".
+    const heading = $('done-heading');
+    heading.dataset.i18n = cancelled ? 'result.heading_cancelled' : 'result.heading';
+    heading.textContent = t(heading.dataset.i18n);
     // Cancelling twice is a no-op on the server, but the button has no reason
     // to stay clickable once the appointment is already cancelled.
     $('cancel-appt').disabled = cancelled;
@@ -340,6 +462,7 @@ async function cancelAppointment() {
             method: 'POST',
         });
         renderAppointment(result);
+        showStatus(t('status.cancelled'));
     } catch (failure) {
         showError(failure.code, failure.params);
     }
@@ -352,7 +475,7 @@ async function deleteData() {
     try {
         await api('/api/me', { method: 'DELETE' });
         resetSession();
-        showBanner(t('button.delete_data') + ' ✓');
+        showStatus(t('status.deleted'));
     } catch (failure) {
         showError(failure.code, failure.params);
     }
@@ -370,12 +493,24 @@ async function boot() {
         applyI18n();
         renderSelectOptions('city', store.meta.cities);
         renderSelectOptions('specialty', store.meta.specialties);
+        $('birth_year').max = String(new Date().getFullYear()); // not a fixed 2026
         setPhase(1);
 
         $('form').addEventListener('submit', submitIntake);
+        $('form').addEventListener('input', clearFieldError);
+        $('form').addEventListener('change', clearFieldError);
         $('back-to-form').addEventListener('click', () => {
             show('view-form');
             setPhase(1);
+        });
+        $('confirm-booking').addEventListener('click', () => {
+            if (store.selected) book(store.selected);
+        });
+        $('other-slot').addEventListener('click', () => {
+            clearBanner();
+            store.selected = null;
+            show('view-slots');
+            setPhase(3);
         });
         $('cancel-appt').addEventListener('click', cancelAppointment);
         $('delete-data').addEventListener('click', deleteData);
@@ -396,6 +531,7 @@ async function boot() {
         showBanner(t('error.INTERNAL_ERROR'));
         if (window.console) console.error(failure);
     }
+    focusOnShow = true;
 }
 
 document.addEventListener('DOMContentLoaded', boot);
