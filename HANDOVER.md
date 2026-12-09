@@ -26,7 +26,7 @@ python -m contracts.check  # ¿encajan los dominios?
 | D1 | Orquestación, interfaz, i18n, privacidad, auditoría, retención, integración | Simón | completo |
 | D2 | Verificación de seguros (carencia, autorización con caducidad) | David | completo |
 | D3 | Directorio de hospitales y franjas | (sin asignar) | **implementación de referencia** |
-| D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo pendiente |
+| D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo hecho desde D1 y pendiente de su visto bueno |
 
 D3 es el único dominio sin dueño hasta la fecha. Mientras no llegue una
 implementación propia, funciona la de referencia, que cumple el contrato (21
@@ -76,11 +76,15 @@ Ordenado por relación valor/coste, no por atractivo.
 
 ### 5.1 Interfaz móvil
 
-* **Instalable mínimo (1 h)**: `manifest.webmanifest`, iconos 192/512 y
-  `apple-touch-icon`, `theme-color`, `viewport-fit=cover` y áreas seguras. Con
-  eso, «Añadir a pantalla de inicio» deja de ser un atajo con captura de
-  pantalla y pasa a ser una aplicación con icono y sin barra de direcciones.
-  Es el paso que David deja pendiente para D4.
+* **Instalable mínimo — hecho el 2026-12-09** (desde D1, con D4 informado):
+  `app/static/manifest.webmanifest`, iconos 192/512 + variantes *maskable* +
+  `apple-touch-icon`, `theme-color`, `viewport-fit=cover` y áreas seguras en el
+  CSS. Además, `web.py` sirve `.webmanifest` como
+  `application/manifest+json` (un manifest servido como octet-stream lo rechaza
+  el navegador) y hay un service worker de seis líneas **sin caché** que sólo
+  satisface el criterio de instalación de algunas versiones de Android.
+  Diez pruebas lo vigilan en `tests/test_installability.py`, incluida una que
+  falla si alguien empieza a cachear en el worker.
 * **PWA completa (descartada por tiempo)**: service worker con caché del shell
   —nunca de `/api`—, pantalla de instalación propia y página de cortesía sin
   conexión. Aporta sobre todo demostrabilidad; no cambia el modelo de datos.

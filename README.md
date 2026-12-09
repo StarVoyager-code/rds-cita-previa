@@ -71,6 +71,22 @@ Las filas marcadas `· D2` las aporta el dominio de seguros con su propio módul
 de datos de demo; `seed.py` lo invoca dentro de su transacción, así que
 `python seed.py --reset` sigue siendo el único comando necesario.
 
+## 3b. Instalarlo como aplicación
+
+La interfaz es instalable: en Chrome/Edge aparece el icono de instalar en la
+barra de direcciones, y en Android «Instalar aplicación» la deja en el cajón de
+apps con icono propio y sin barra de direcciones.
+
+* En el propio equipo basta con abrir `http://127.0.0.1:8000` (`localhost` es
+  contexto seguro: la instalación funciona).
+* Desde el móvil hace falta **HTTPS**: abrir `http://192.168.x.x:8000` no
+  habilita la instalación. Con Tailscale: `tailscale serve --bg 443
+  http://127.0.0.1:8000` y abrir `https://<equipo>.ts.net` desde el teléfono.
+
+Lo que **no** hace: no guarda copia para usar sin conexión (el service worker no
+cachea nada, a propósito: una página cacheada podría mostrar una cita que ya no
+existe). El APK nativo está descartado y explicado en `HANDOVER.md` §5.1.
+
 ## 4. API (JSON, misma máquina)
 
 | Método | Ruta | Para qué |

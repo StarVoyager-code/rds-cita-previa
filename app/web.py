@@ -37,7 +37,9 @@ MAX_BODY_BYTES = 64 * 1024
 _APPOINTMENT = re.compile(r"^/api/appointments/([A-Za-z0-9\-]+)$")
 _APPOINTMENT_CANCEL = re.compile(r"^/api/appointments/([A-Za-z0-9\-]+)/cancel$")
 _I18N = re.compile(r"^/i18n/([a-z]{2})\.json$")
-_STATIC = re.compile(r"^/([a-z0-9._-]+\.(?:html|css|js|svg|ico))$")
+_STATIC = re.compile(
+    r"^/((?:icons/)?[a-z0-9._-]+\.(?:html|css|js|svg|ico|png|webmanifest))$"
+)
 
 _CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -46,6 +48,10 @@ _CONTENT_TYPES = {
     ".svg": "image/svg+xml",
     ".ico": "image/x-icon",
     ".json": "application/json; charset=utf-8",
+    # Installability: the browser refuses a manifest served as octet-stream or
+    # text/plain, so the exact type matters as much as the file itself.
+    ".webmanifest": "application/manifest+json",
+    ".png": "image/png",
 }
 
 SECURITY_HEADERS = {
