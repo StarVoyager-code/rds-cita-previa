@@ -105,6 +105,10 @@ Eso es lo que permite que un dominio se reescriba entero sin tocar D1.
 
 ## 4. Calendario y puntos de control
 
+> Este calendario son los **hitos**. La agenda operativa —día a día, con la
+> comprobación de cada tarea y el orden que se decidió— está en `AGENDA.md`.
+
+
 | Fecha | Hito | Quién |
 |---|---|---|
 | 2026-11-25 | Modelo de datos, seed, contratos v1.0, i18n | D1 ✔ |
