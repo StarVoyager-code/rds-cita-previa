@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from pathlib import Path
 
 from app import i18n
 from contracts.errors import CODES
@@ -103,6 +104,41 @@ class RenderingTest(unittest.TestCase):
     def test_three_languages_produce_three_different_strings(self) -> None:
         rendered = {i18n.translate(locale, "result.heading") for locale in i18n.SUPPORTED_LOCALES}
         self.assertEqual(len(rendered), 3)
+
+
+class UIFileReferenceTest(unittest.TestCase):
+    """The catalogs can be perfect and the page can still point at a key that
+    does not exist - that is what a missing translation looks like on stage: the
+    raw key, or nothing at all.
+
+    These tests read the real files instead of trusting the catalogs alone.
+    """
+
+    STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
+
+    def setUp(self) -> None:
+        self.html = (self.STATIC / "index.html").read_text(encoding="utf-8")
+        self.js = (self.STATIC / "app.js").read_text(encoding="utf-8")
+        self.catalog = i18n.catalog(i18n.DEFAULT_LOCALE)
+
+    def test_every_data_i18n_key_in_the_page_exists(self) -> None:
+        keys = set(re.findall(r'data-i18n="([^"]+)"', self.html))
+        self.assertTrue(keys, "the page should declare its translatable nodes")
+        missing = sorted(key for key in keys if key not in self.catalog)
+        self.assertEqual(missing, [], "the page references keys with no translation")
+
+    def test_every_literal_t_call_in_the_script_exists(self) -> None:
+        keys = set(re.findall(r"\bt\(\s*['\"]([a-z][a-z0-9_.]*)['\"]", self.js))
+        self.assertTrue(keys)
+        missing = sorted(key for key in keys if key not in self.catalog)
+        self.assertEqual(missing, [], "app.js calls t() with unknown keys")
+
+    def test_window_options_are_translated_in_every_language(self) -> None:
+        # app.js builds these keys dynamically: form.window.<days>
+        for locale in i18n.SUPPORTED_LOCALES:
+            catalog = i18n.catalog(locale)
+            for days in (3, 7, 14):
+                self.assertIn(f"form.window.{days}", catalog)
 
 
 class LayoutBudgetTest(unittest.TestCase):
