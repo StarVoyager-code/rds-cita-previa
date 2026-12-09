@@ -124,7 +124,7 @@ porque cruza los tres dominios y porque alguien tiene que hacerla una vez.
 | 1 | Concurrencia: dos peticiones por el último hueco, `hold` caducado, carrera cancelar/re reservar | pruebas nuevas en `tests/` | ✅ 12-09 |
 | 2 | Retención de datos sobre datos reales, con rastro en auditoría | `python -m app --purge --dry-run` y `--purge` | ✅ 12-09 |
 | 3 | Integridad de la traducción: ninguna clave ausente, ningún marcador desalineado entre es/en/zh | `tests/test_i18n.py` + recuento de claves | ✅ 12-09 |
-| 4 | Regresión entre dominios: cambiar las reglas de D2 no rompe el flujo de D1 | `python -m contracts.check` + suite completa | 12-12 |
+| 4 | Regresión entre dominios: cambiar las reglas de D2 no rompe el flujo de D1 | `tests/test_cross_domain.py` (intercambia D2 y D3 por implementaciones alternativas) + gate | ✅ 12-09 |
 | 5 | Empaquetado: `clone` limpio -> `seed --reset` -> `python -m app` -> flujo de cinco pasos | `tools/package.py --verify` (extrae y ejecuta el zip) | ✅ 12-09 |
 | 6 | Ensayo cronometrado del guion de demo en los tres idiomas | dos pasadas, una de ellas en un móvil | 12-14 |
 
