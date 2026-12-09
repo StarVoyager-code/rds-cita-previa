@@ -3,6 +3,9 @@
 > Objetivo: **WCAG 2.1 nivel AA** en la interfaz de una página (`app/static/`).
 > Prototipo docente: comprobado con pruebas automáticas y en navegador, sin
 > auditoría con personas usuarias (ver §4).
+>
+> Responsable: David, como **D4 · accesibilidad y móvil** desde el 2026-12-09
+> (`app/static/**`, este documento y `tests/accessibility/`; ver `OWNERSHIP.md`).
 
 ---
 
@@ -181,6 +184,10 @@ medición de las 18 combinaciones repetida con el texto normal y al 150 %.
 **Recomendado antes de la demo (manual, 5 minutos):** recorrer el flujo sólo
 con el teclado y, en macOS, con VoiceOver (Cmd+F5).
 
+**Vista móvil en la demo:** se enseña con el modo dispositivo de Chrome
+(Cmd+Opt+I y después Cmd+Shift+M; por ejemplo, iPhone 12), no con un móvil
+real. Es la misma interfaz, ya medida a 320 px.
+
 ---
 
 ## 5. Límites conocidos
@@ -196,3 +203,17 @@ con el teclado y, en macOS, con VoiceOver (Cmd+F5).
   superar los 80 caracteres en pantallas anchas.
 * El código de confirmación (`RDS-XXXXXX`) lo lee cada lector a su manera
   (letra a letra o en bloque).
+
+---
+
+## 6. Trabajo futuro
+
+* **PWA instalable:** manifest, iconos, *service worker* que guarde sólo la
+  interfaz (nunca `/api`), pantalla de instalación y respeto de las áreas
+  seguras del móvil (`env(safe-area-inset-*)`). Se deja fuera por tiempo:
+  instalarla en un móvil real exige HTTPS y cambiar `app/web.py` (D1) para
+  servir el manifest y los iconos PNG. Aun instalada, sin conexión no se podría
+  pedir cita, porque todo pasa por `/api`.
+* Auditoría con una herramienta automática (axe) y prueba con personas usuarias.
+* Añadir la cita al calendario (`.ics`) e imprimirla.
+* Lectura en voz alta de los mensajes.
