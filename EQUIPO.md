@@ -36,10 +36,43 @@ puede congelar el primer día.
 | | D1 | D2 | D3 |
 |---|---|---|---|
 | **Interfaz que expone** | HTTP + HTML | `InsuranceProvider` | `HospitalDirectory` |
-| **Ficheros** | `app/web.py`, `app/static/**`, `app/i18n/**`, `app/services/booking.py` | `app/services/insurance/**` | `app/services/scheduling/**` |
-| **Tablas** | `patient`, `appointment`, `audit_log` | `policy` | `hospital`, `slot` |
+| **Ficheros** | `app/web.py`, `app/i18n/**`, `app/services/booking.py`, `app/retention.py`, `seed.py` (la interfaz es de D4) | `app/services/insurance/**` | `app/services/scheduling/**` |
+| **Tablas** | `patient`, `appointment`, `audit_log` | `policy`, `d2_*` | `hospital`, `slot` |
 | **Contrato que debe cumplir** | los dos, como consumidor | `contracts/insurance_v1.py` | `contracts/scheduling_v1.py` |
 | **Pruebas** | flujo completo + fallos + privacidad | 11 casos (contrato v1.0) | 21 casos (contrato v1.1) |
+
+D4 (accesibilidad y móvil) no aparece en la tabla porque **no tiene contrato**:
+no es un servicio que otros dominios consuman, es la interfaz que consume a los
+tres. Lo vigilan 34 pruebas estáticas en `tests/accessibility/` y 10 de
+instalabilidad en `tests/test_installability.py`. Su desglose está en §2b.
+
+### 2b. D4 · accesibilidad y móvil (añadido el 2026-12-09)
+
+D4 no estaba en el reparto original: salió del trabajo de accesibilidad que
+David empezó por su cuenta y que el grupo decidió reconocer como dominio propio.
+Su dueño es David; su zona es `app/static/**`, `ACCESIBILIDAD.md` y
+`tests/accessibility/**`.
+
+La parte «móvil» es la que más fácilmente se presta a discusión, así que queda
+desglosada. La regla que se aplicó: **quien implementa y quien firma son dos
+columnas distintas, y las dos se escriben.**
+
+| Pieza de la parte móvil | Implementa | Firma |
+|---|---|---|
+| Objetivos táctiles de 44 px, tamaños en `rem`, verificación de zoom, gestión del foco, panel de accesibilidad, glosario en lenguaje claro | D4 | D4 |
+| `manifest.webmanifest`, iconos 192/512 y *maskable*, `theme-color`, `apple-touch-icon`, `viewport-fit=cover`, áreas seguras, worker sin caché, tipos MIME en `web.py` | D1 | D4 (aceptado con un cambio: quitar el bloqueo de orientación, WCAG 1.3.4) |
+| Contenido y estructura de la página, `app.js` | D4 | D4 |
+
+Contexto de la decisión: D4 consideró que, por tiempo, «basta con la vista web
+que se puede poner desde el navegador» y dejó la PWA completa como trabajo
+futuro (`HANDOVER.md` §5.1). D1 implementó el mínimo que hace verdadera esa
+frase —sin manifest, «añadir a pantalla de inicio» deja un icono que es una
+captura de pantalla y mantiene la barra de direcciones— y D4 lo revisó.
+
+La lección, si alguien repite este reparto: **las fronteras difusas se resuelven
+con registro, no con memoria.** Por eso `OWNERSHIP.md` tiene una fila para esa
+aportación, con su estado de revisión y la excepción declarada (se hizo
+directamente en `main`, saltándose la regla de rama del mismo día).
 
 ---
 
