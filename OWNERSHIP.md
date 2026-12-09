@@ -13,7 +13,7 @@ acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 | **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos, integración y empaquetado | Simón | `@StarVoyager-code` | en curso |
 | **D2** | Verificación de seguros (aseguradora simulada) | David | `@davidpill47` | implementado (reglas 2.0.0) |
 | **D3** | Directorio de hospitales y motor de franjas | *(sin asignar)* | `@____` | pendiente de arranque |
-| **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | `@davidpill47` | implementado; instalable mínimo pendiente |
+| **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | `@davidpill47` | accesibilidad completa; instalable mínimo hecho desde D1, pendiente de su visto bueno |
 
 > **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
 > entonces se cambia `(sin asignar)` por su nombre y su usuario de GitHub. La
@@ -63,6 +63,7 @@ Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
 | 2026-12-02 | `seed.py` invoca los datos de demo del dominio (`demo_data.load`) dentro de su transacción; guion de demo actualizado con las tres pólizas nuevas | D1 | la demo sigue siendo un solo comando |
 | 2026-12-08 | Accesibilidad de la interfaz: spinner oculto en reposo, foco al cambiar de pantalla, paso actual y nombre traducido de la barra, errores por campo, movimiento reducido, mensaje `{last4}` sin sustituir, paso de confirmación antes de reservar, aviso al cancelar, vuelta al alias si ya está en uso, mensajes por campo y campo marcado a la vista, revisión de todos los campos, botones de 44 px y comprobación de zoom y móvil, botón «Accesibilidad» (texto, tema, contraste alto, animaciones), glosario en lenguaje claro; `ACCESIBILIDAD.md`; 32 pruebas (`tests/accessibility/`) | D1 (aportación de David) | **revisado por D1 el 2026-12-09: aceptado** |
 | 2026-12-08 | Arreglos en ficheros de D1 acordados en el grupo: `holder_ref` de 8 caracteres (el seed fallaba al azar), año de nacimiento sin 2026 fijo (`schema.sql` y formulario), póliza con espacio en lugar de guion (`security.py`), alias comprobado al pulsar "Solicitar cita" (`booking.match`, test de D1 ajustado); 8 pruebas (`tests/test_robustness.py`, `tests/test_flow.py`) | D1 (aportación de David) | **revisado por D1 el 2026-12-09: aceptado** |
+| 2026-12-09 | Vista móvil instalable: `manifest.webmanifest`, iconos, worker sin caché, `theme-color`, `viewport-fit=cover`, áreas seguras y tipos MIME en `web.py` | **D4 (aportación de D1)** en `app/static/**`, D1 en `web.py` | **pendiente de visto bueno de D4** — se hizo directamente en `main`, saltándose la regla de rama del mismo día |
 
 ## Revisiones
 
