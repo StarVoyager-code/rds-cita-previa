@@ -1,0 +1,122 @@
+# HANDOVER · Estado del sistema, límites y trabajo futuro
+
+> Última actualización: **2026-12-09**. Entrega: **2026-12-16**.
+> Este documento responde a tres preguntas: qué hay, qué no hay, y qué haría
+> falta para llevar esto más lejos.
+
+---
+
+## 1. Qué se entrega
+
+Un prototipo funcional de cita previa: un formulario, verificación de seguro
+simulada, emparejamiento de hospital y franja, reserva atómica y confirmación.
+Interfaz en castellano, inglés y chino, con accesibilidad WCAG 2.1 AA. Todo en
+local, con datos ficticios y sin dependencias externas.
+
+```
+python seed.py --reset     # datos ficticios deterministas
+python -m app              # http://127.0.0.1:8000
+python -m contracts.check  # ¿encajan los dominios?
+```
+
+## 2. Reparto y estado
+
+| Dominio | Alcance | Responsable | Estado |
+|---|---|---|---|
+| D1 | Orquestación, interfaz, i18n, privacidad, auditoría, retención, integración | Simón | completo |
+| D2 | Verificación de seguros (carencia, autorización con caducidad) | David | completo |
+| D3 | Directorio de hospitales y franjas | (sin asignar) | **implementación de referencia** |
+| D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo pendiente |
+
+D3 es el único dominio sin dueño hasta la fecha. Mientras no llegue una
+implementación propia, funciona la de referencia, que cumple el contrato (21
+casos en verde). El detalle de qué método es de quién está en `OWNERSHIP.md`.
+
+## 3. Puntos de extensión
+
+| Si quieres… | Toca esto | Sin tocar |
+|---|---|---|
+| Sustituir la aseguradora simulada | `app/services/insurance/**` | nada más |
+| Sustituir la agenda de hospitales | `app/services/scheduling/**` | nada más |
+| Añadir un idioma | `app/i18n/<código>.json` + `SUPPORTED_LOCALES` | Python de negocio |
+| Añadir un cliente (móvil, escritorio, CLI) | ya existe: `README.md` §4 | servidor |
+| Cambiar los plazos de conservación | cuatro constantes en `app/retention.py` | nada más |
+| Cambiar reglas de elegibilidad | `app/services/insurance/demo.py` + su README | D1 |
+
+El registro `contracts/implementations.py` permite cambiar una implementación
+con una variable de entorno (`RDS_IMPL_INSURANCE`, `RDS_IMPL_SCHEDULING`), lo
+que es también la forma de hacer un A/B entre la referencia y una versión nueva.
+
+## 4. Límites conocidos (declarados, no accidentes)
+
+1. **Un solo proceso** (`http.server` con hilos). Suficiente para la demo; no es
+   un servidor de producción.
+2. **Sin TLS propio**: en local se sirve por `127.0.0.1`; para probarlo en un
+   móvil hace falta ponerlo detrás de algo con HTTPS (por ejemplo
+   `tailscale serve`), porque un service worker y la instalación de una web app
+   exigen contexto seguro.
+3. **Los `hold` viven en memoria**: reiniciar el servidor los descarta y
+   `health()` lo refleja (`holds: 0`).
+4. **Sin cifrado en reposo**: lo que se elimina es el dato identificativo
+   (póliza hasheada, sin nombre ni contacto), no el fichero. Un despliegue real
+   cifraría el disco y restringiría el acceso al sistema de ficheros.
+5. **La clave HMAC vive con los datos** (`data/.secret`): copiar la base de
+   datos sin la clave deja los hashes sin poder verificarse (no los descifra).
+6. **Zona horaria**: fechas locales sin aritmética de cambio de hora.
+7. **El alias se puede enumerar**: el servidor avisa si un alias está en uso
+   antes de elegir hueco, así que se pueden probar alias para saber si existen.
+   Está documentado en `PRIVACY.md`; un sistema real lo evitaría con cuentas
+   autenticadas y limitación de peticiones.
+8. **Sin notificaciones reales**: ni correo ni SMS. El código de confirmación se
+   muestra en pantalla y es lo único que el paciente necesita guardar.
+
+## 5. Trabajo futuro
+
+Ordenado por relación valor/coste, no por atractivo.
+
+### 5.1 Interfaz móvil
+
+* **Instalable mínimo (1 h)**: `manifest.webmanifest`, iconos 192/512 y
+  `apple-touch-icon`, `theme-color`, `viewport-fit=cover` y áreas seguras. Con
+  eso, «Añadir a pantalla de inicio» deja de ser un atajo con captura de
+  pantalla y pasa a ser una aplicación con icono y sin barra de direcciones.
+  Es el paso que David deja pendiente para D4.
+* **PWA completa (descartada por tiempo)**: service worker con caché del shell
+  —nunca de `/api`—, pantalla de instalación propia y página de cortesía sin
+  conexión. Aporta sobre todo demostrabilidad; no cambia el modelo de datos.
+* **APK (no se hace)**: dos caminos, ambos caros para el plazo: TWA
+  (Bubblewrap, requiere Node y Android SDK) o reescritura nativa. Se descarta
+  conscientemente: el requisito del proyecto es una demo en navegador, y un
+  APK añadiría una superficie que no se puede defender en preguntas.
+
+### 5.2 Autenticación y abuso
+
+* Cuentas de paciente con contraseña o enlace mágico, en lugar del token de un
+  solo uso (que hoy no se puede recuperar).
+* Limitación de peticiones en `/api/match` y en la comprobación de alias, para
+  cerrar la enumeración descrita en §4.7.
+* Rotación de la clave HMAC y migración de hashes sin ventana de
+  indisponibilidad.
+
+### 5.3 Dominio
+
+* Agenda realista: duración por especialidad, capacidad por franja, festivos y
+  bloqueos, reprogramación como liberar+reservar en una transacción.
+* `hold` persistente (tabla propia, documentada en `PRIVACY.md`).
+* Seguros: red de proveedores concertados, copago, autorizaciones con trámite.
+
+### 5.4 Operación
+
+* Copias de seguridad y restauración probada.
+* Cifrado en reposo y gestión de secretos fuera del sistema de ficheros.
+* Observabilidad: métricas de latencia por endpoint y alertas de invariantes
+  roto.
+* Despliegue con contenedor y comprobación de salud automatizada.
+
+## 6. Qué haría primero si hubiera una semana más
+
+1. Terminar D3 con dueño propio y quitar la referencia (§2).
+2. Instalable mínimo de §5.1 — una hora, y cambia la percepción en la demo.
+3. Limitación de peticiones (§5.2) — es el único punto donde un revisor puede
+   decir "esto se puede abusar" con razón.
+4. `hold` persistente, para que un reinicio no descarte una reserva en curso.

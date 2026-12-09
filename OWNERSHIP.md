@@ -10,9 +10,10 @@ acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 
 | Dominio | Alcance | Responsable | GitHub | Estado |
 |---|---|---|---|---|
-| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos | *(D1)* | `@____` | en curso |
+| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos, integración y empaquetado | Simón | `@StarVoyager-code` | en curso |
 | **D2** | Verificación de seguros (aseguradora simulada) | David | `@davidpill47` | implementado (reglas 2.0.0) |
 | **D3** | Directorio de hospitales y motor de franjas | *(sin asignar)* | `@____` | pendiente de arranque |
+| **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | `@davidpill47` | implementado; instalable mínimo pendiente |
 
 > **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
 > entonces se cambia `(sin asignar)` por su nombre y su usuario de GitHub. La
@@ -26,9 +27,23 @@ acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 
 | Dominio | Ficheros propios | Tablas propias |
 |---|---|---|
-| D1 | `app/web.py`, `app/__main__.py`, `app/static/**`, `app/i18n/**`, `app/i18n.py`, `app/services/booking.py`, `app/security.py`, `app/audit.py`, `app/db.py`, `app/config.py`, `app/schema.sql`, `seed.py`, `tests/test_*.py` | `patient`, `appointment`, `audit_log` |
-| D2 | `app/services/insurance/**` | `policy` |
+| D1 | `app/web.py`, `app/__main__.py`, `app/i18n/**`, `app/i18n.py`, `app/services/booking.py`, `app/security.py`, `app/audit.py`, `app/db.py`, `app/config.py`, `app/schema.sql`, `seed.py`, `tests/test_*.py` | `patient`, `appointment`, `audit_log` |
+| D2 | `app/services/insurance/**` | `policy`, `d2_*` |
 | D3 | `app/services/scheduling/**` | `hospital`, `slot` |
+| D4 | `app/static/**`, `ACCESIBILIDAD.md`, `tests/accessibility/**` | — |
+
+### Reglas de cambio (decididas el 2026-12-09)
+
+| Zona | Regla |
+|---|---|
+| Tus ficheros | Directo a `main`, sin pedir permiso a nadie |
+| Ficheros de otro dominio | **Rama + PR**, o un *issue* con la prueba que falla. **No se corrige en `main`** |
+| `contracts/**` y `tests/contracts/**` | Congelados: cualquier cambio exige versión nueva y aviso en el grupo |
+| Decisiones de producto (comportamiento visible) | Se hablan antes, aunque el cambio sea pequeño |
+
+El motivo de la segunda fila no es desconfianza: en la integración final los
+cambios de un fichero tienen que pasar por un único sitio, y a siete días de la
+entrega la decisión de qué se toca la toma una sola persona por fichero.
 
 Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
 `contracts/**` y `tests/contracts/**`.
@@ -95,3 +110,22 @@ códigos de error, y deja la profundidad de negocio marcada con `TODO(owner)`.
 Si el dueño del dominio decide no usarla, se borra. Si decide usarla y
 extenderla, se anota aquí como sustitución (con fecha y autor). Lo que no se
 hace es presentarla como trabajo propio de quien no la escribió.
+
+## Integración y empaquetado (D1, 2026-12-10 -> 2026-12-15)
+
+Esta lista es el trabajo de integración del sistema: lo que no se ve en una
+demostración de tres minutos pero decide si el proyecto se sostiene. Es de D1
+porque cruza los tres dominios y porque alguien tiene que hacerla una vez.
+
+| # | Comprobación | Cómo se verifica | Fecha |
+|---|---|---|---|
+| 1 | Concurrencia: dos peticiones por el último hueco, `hold` caducado, carrera cancelar/re reservar | pruebas nuevas en `tests/` | 12-11 |
+| 2 | Retención de datos sobre datos reales, con rastro en auditoría | `python -m app --purge --dry-run` y `--purge` | 12-11 |
+| 3 | Integridad de la traducción: ninguna clave ausente, ningún marcador desalineado entre es/en/zh | `tests/test_i18n.py` + recuento de claves | 12-11 |
+| 4 | Regresión entre dominios: cambiar las reglas de D2 no rompe el flujo de D1 | `python -m contracts.check` + suite completa | 12-12 |
+| 5 | Empaquetado: `clone` limpio -> `seed --reset` -> `python -m app` -> flujo de cinco pasos | script de empaquetado + prueba en copia limpia | 12-14 |
+| 6 | Ensayo cronometrado del guion de demo en los tres idiomas | dos pasadas, una de ellas en un móvil | 12-14 |
+
+> Todo lo que aparezca fuera de esta lista durante la semana de integración se
+> decide aquí, con el dueño del dominio correspondiente, antes de tocar nada.
+
