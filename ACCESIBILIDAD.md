@@ -14,6 +14,7 @@
 | Criterio WCAG | Qué significa aquí | Dónde |
 |---|---|---|
 | 1.3.1 Información y relaciones | Cada campo está dentro de su `<label>`; el paso actual de la barra se expone con `aria-current="step"`, no sólo con color | `index.html`, `setPhase()` |
+| 1.3.4 Orientación | Instalada en el móvil, la app sigue la orientación del dispositivo (vertical u horizontal): el manifest no la fija | `manifest.webmanifest` |
 | 1.4.3 Contraste mínimo | Todo el texto supera 4,5:1 en tema claro y oscuro (medido: de 5,6:1 a 8,6:1) | `style.css` |
 | 1.4.4 Cambio de tamaño del texto | Con el navegador al 200 % (equivale a 640 px de ancho) no se pierde ni se corta nada; además, el botón Accesibilidad sube el texto al 125 % o al 150 % y todos los tamaños están en `rem`, así que también siguen el tamaño de letra configurado en el navegador | `style.css`; medido (§4) |
 | 1.4.6 Contraste mejorado (AAA) | Con «Contraste alto» del botón Accesibilidad, todo el texto supera 7:1, en claro y en oscuro | `style.css` (`data-contrast`) |
@@ -142,7 +143,7 @@ todo está traducido a es / en / zh.
 
 ## 4. Cómo se ha comprobado
 
-**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 32
+**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 34
 pruebas con la biblioteca estándar que leen el HTML, el CSS, el JavaScript y
 los catálogos: idioma declarado, enlace de salto, etiqueta en cada campo,
 regiones de aviso, títulos enfocables, nombre traducido de la barra de pasos,
@@ -150,7 +151,8 @@ regla `[hidden]`, regla de movimiento reducido, contraste de todos los pares de
 color en los dos temas y presencia de los ganchos de foco y error en `app.js` y que todos los
 marcadores de los mensajes (`{last4}`…) se sustituyen, que la barra recorre
 los cinco pasos, que elegir un hueco no lo reserva y que cancelar o borrar
-los datos se anuncian como éxito y no como error.
+los datos se anuncian como éxito y no como error, y que la app instalada no fija la
+orientación ni impide ampliar la página.
 
 ```bash
 python -m unittest tests.accessibility.test_static_a11y -v
@@ -206,14 +208,20 @@ real. Es la misma interfaz, ya medida a 320 px.
 
 ---
 
-## 6. Trabajo futuro
+## 6. Vista instalable y trabajo futuro
 
-* **PWA instalable:** manifest, iconos, *service worker* que guarde sólo la
-  interfaz (nunca `/api`), pantalla de instalación y respeto de las áreas
-  seguras del móvil (`env(safe-area-inset-*)`). Se deja fuera por tiempo:
-  instalarla en un móvil real exige HTTPS y cambiar `app/web.py` (D1) para
-  servir el manifest y los iconos PNG. Aun instalada, sin conexión no se podría
-  pedir cita, porque todo pasa por `/api`.
+**Hecho (2026-12-09, aportación de D1 revisada por D4):** instalable mínimo,
+con manifest, iconos, `theme-color`, áreas seguras del móvil y un *service
+worker* que no guarda nada (ver `README.md` §3b). En la revisión se quitó
+`orientation` del manifest, que bloqueaba la app instalada en vertical
+(WCAG 1.3.4).
+
+**Trabajo futuro:**
+
+* **PWA completa:** guardar sólo la interfaz (nunca `/api`), pantalla de
+  instalación propia y aviso claro sin conexión. Aun así no se podría pedir
+  cita sin red, porque todo pasa por `/api`, y en un móvil real la instalación
+  exige HTTPS.
 * Auditoría con una herramienta automática (axe) y prueba con personas usuarias.
 * Añadir la cita al calendario (`.ics`) e imprimirla.
 * Lectura en voz alta de los mensajes.

@@ -7,7 +7,6 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#f6f7f9",
   "theme_color": "#1d5f4f",
   "categories": ["health", "medical"],

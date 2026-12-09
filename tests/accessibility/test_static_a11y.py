@@ -354,5 +354,21 @@ class ScriptHooksTest(unittest.TestCase):
                     self.assertRegex(placeholder, renderer, f"{locale}:{key} {placeholder}")
 
 
+class InstalledAppTest(unittest.TestCase):
+    """The installable view (manifest, viewport) must not undo the accessibility work."""
+
+    def test_installed_app_does_not_lock_the_orientation(self) -> None:  # WCAG 1.3.4
+        # A tablet fixed to a wheelchair may only be usable in landscape: the
+        # installed app follows the device instead of forcing portrait.
+        manifest = json.loads((STATIC / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertIn(manifest.get("orientation", "any"), ("any", "natural"))
+
+    def test_page_can_still_be_zoomed(self) -> None:  # WCAG 1.4.4
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        viewport = re.search(r'<meta name="viewport" content="([^"]*)"', html).group(1)
+        self.assertNotIn("user-scalable=no", viewport.replace(" ", ""))
+        self.assertNotIn("maximum-scale", viewport)
+
+
 if __name__ == "__main__":
     unittest.main()
