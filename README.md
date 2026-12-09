@@ -133,6 +133,36 @@ seed.py         datos ficticios deterministas
 data/           base de datos y clave HMAC (se regenera; no se versiona)
 ```
 
+## 6b. Empaquetado para entregar
+
+```
+python tools/package.py --verify
+```
+
+Construye `dist/rds-cita-previa-<fecha>.zip` y su `MANIFEST.txt` (sha256 por
+fichero). `--verify` **extrae el archivo en un directorio desechable y lo
+ejecuta de verdad**: `seed --reset`, `--selftest`, la suite completa y la puerta
+de contratos. Un archivo que no arranca solo no cuenta como entregado.
+
+Nunca entran en el archivo: `data/` (base de datos y clave HMAC), `.git/`,
+cachés, `BRIEF.md` y `MENSAJE-EQUIPO.md` (notas internas de trabajo). El script
+lo comprueba releyendo el zip después de crearlo y se niega a publicarlo si
+encuentra algo de eso.
+
+Verificación recomendada: comparar el `MANIFEST.txt` adjunto, que lleva el
+sha256 de **cada fichero**. Es la comprobación que siempre funciona.
+
+El zip en sí cambia de bytes entre builds porque `BUILD.txt` lleva la hora. Con
+`SOURCE_DATE_EPOCH=<epoch>` esa marca se fija y los builds salen idénticos; se
+comprobó en tres builds controlados (mismo directorio y directorios distintos),
+pero **no se garantiza**: en una pareja de builds se observó una diferencia que
+no se pudo reproducir. Por eso la referencia de integridad es el manifiesto, no
+el hash del zip.
+
+```
+SOURCE_DATE_EPOCH=1765300000 python tools/package.py
+```
+
 ## 7. Límites conocidos
 
 * Es un prototipo docente: un solo proceso, `http.server`, sin TLS.

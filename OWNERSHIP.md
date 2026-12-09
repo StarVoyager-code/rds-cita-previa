@@ -125,7 +125,7 @@ porque cruza los tres dominios y porque alguien tiene que hacerla una vez.
 | 2 | Retención de datos sobre datos reales, con rastro en auditoría | `python -m app --purge --dry-run` y `--purge` | ✅ 12-09 |
 | 3 | Integridad de la traducción: ninguna clave ausente, ningún marcador desalineado entre es/en/zh | `tests/test_i18n.py` + recuento de claves | ✅ 12-09 |
 | 4 | Regresión entre dominios: cambiar las reglas de D2 no rompe el flujo de D1 | `python -m contracts.check` + suite completa | 12-12 |
-| 5 | Empaquetado: `clone` limpio -> `seed --reset` -> `python -m app` -> flujo de cinco pasos | script de empaquetado + prueba en copia limpia | 12-14 |
+| 5 | Empaquetado: `clone` limpio -> `seed --reset` -> `python -m app` -> flujo de cinco pasos | `tools/package.py --verify` (extrae y ejecuta el zip) | ✅ 12-09 |
 | 6 | Ensayo cronometrado del guion de demo en los tres idiomas | dos pasadas, una de ellas en un móvil | 12-14 |
 
 > Todo lo que aparezca fuera de esta lista durante la semana de integración se

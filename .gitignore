@@ -1,6 +1,9 @@
 # Runtime data: disposable, rebuilt by `python seed.py --reset`
 data/
 
+# Submission archives produced by tools/package.py
+dist/
+
 # Secrets: never commit a key or a database. `data/.secret` is the HMAC key that
 # makes stored insurance hashes verifiable - whoever has it can test guesses
 # against the database.
