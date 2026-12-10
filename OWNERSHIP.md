@@ -131,3 +131,17 @@ porque cruza los tres dominios y porque alguien tiene que hacerla una vez.
 > Todo lo que aparezca fuera de esta lista durante la semana de integración se
 > decide aquí, con el dueño del dominio correspondiente, antes de tocar nada.
 
+## Seguimiento de D3
+
+D3 es el único dominio sin implementación propia. Se comprueba y se anota, no se
+reasigna: quitarle el dominio a alguien es la forma más rápida de que deje de
+participar, y además deja al grupo sin nadie que lo defienda en la defensa.
+
+| Fecha | Comprobación | Resultado | Siguiente paso |
+|---|---|---|---|
+| 2026-12-10 | `git ls-remote --heads origin` | Sólo `main`. Sin rama `feat/d3-kyrz95`, ningún commit suyo en el historial | Mensaje 1-a-1 con la fecha límite del 13; si no hay respuesta, mensaje al grupo el 12 |
+| 2026-12-12 | pendiente | — | Escalón: `search()` en verde |
+| 2026-12-13 | pendiente | — | Congelación: cada método sin implementar se anota con la referencia, sin cambiar de dueño |
+
+> La regla del escalón final: **no se retira el dominio, se documenta qué método
+> sigue con la referencia**. Así el proyecto no se cae y su autoría no se pierde.
