@@ -67,3 +67,45 @@ un archivo que no arranca solo no cuenta como entregado.
 | El paquete falla en la verificación | baja | el 12-14 es colchón y el 12-15 hay día completo |
 | Alguien toca `contracts/` | baja | el gate se pone rojo y el commit no se puede defender; revertir y avisar |
 | Se descubre que una demo no se puede reproducir | baja | `seed --reset` + guion del README son la fuente de verdad, no la memoria |
+
+## 5. Plan de cierre (decidido el 2026-12-12)
+
+El escalón de D3 del §2 queda sustituido por esto. La lógica: **no se reasigna
+un dominio por la espalda, pero la entrega no depende de una respuesta.**
+
+```
+12-13 (dom) 08:00  Último aviso a D3, por escrito: rama o guion antes de las 20:30
+12-13 (dom) 20:30  ¿Ha cambiado algo?
+                    ├─ sí  → se revisa y se integra como cualquier otra aportación
+                    └─ no  → CONGELAMOS con lo que hay (todo en verde)
+                             y cada uno escribe su guion en `contrib/`
+                             (D1 lo escribe, a David se le pide el suyo)
+12-15 (mar) 21:00  ¿Han llegado guiones / implementación?
+                    ├─ sí  → se regenera el mazo con todos
+                    └─ no  → turno de noche: D3 a cargo de D1 + prueba de
+                             congelación; a Kyrz95 se le pide revisar D3 y
+                             escribir su guion para el mazo
+12-16 (mié)        Entrega: zip (`tools/package.py --verify`) + mazo
+                   (`tools/make_deck.py`, generado de `contrib/*.md`)
+```
+
+### Reglas que no se rompen en el cierre
+
+1. **Nadie escribe el guion de otro.** Si falta, el mazo muestra `PENDIENTE`:
+   es más honesto un hueco visible que un párrafo atribuido a quien no lo hizo.
+2. **La congelación no se mueve por una esperanza.** El 13 se congela con lo que
+   esté verde; lo que llegue después entra sólo si no rompe nada.
+3. **A quien no entregó se le da un papel, no una acusación**: revisar D3 y
+   firmar su parte. Un revisor tiene algo que hacer; un acusado, sólo que
+   defenderse.
+
+### Qué falta para que el mazo esté completo
+
+| Bloque | Estado | Quién |
+|---|---|---|
+| D1 · orquestación, privacidad, integración | escrito (`contrib/D1-simon.md`) | Simón |
+| D2 · seguros | falta el guion | David |
+| D4 · accesibilidad y móvil | falta el guion | David |
+| D3 · hospitales y franjas | falta guion e implementación propia | Kyrz95 |
+
+Se regenera con `python tools/make_deck.py` cada vez que aparezca un guion.

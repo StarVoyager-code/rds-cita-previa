@@ -128,6 +128,7 @@ app/            servidor HTTP, interfaz, i18n, orquestación
   services/     booking.py (D1) · insurance/ (D2) · scheduling/ (D3)
 app/static/     interfaz de una sola página (HTML + CSS + JS, sin frameworks)
 contracts/      interfaces de los tres dominios + puerta de ensamblaje
+contrib/        guion de cada persona (de aquí se genera el mazo de la defensa)
 tests/          pruebas de modelo, flujo, i18n y contratos
 seed.py         datos ficticios deterministas
 data/           base de datos y clave HMAC (se regenera; no se versiona)
