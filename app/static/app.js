@@ -22,6 +22,7 @@ const store = {
     intake: null,
     token: sessionStorage.getItem(TOKEN_KEY) || '',
     code: sessionStorage.getItem(CODE_KEY) || '',
+    appointment: null, // the one on screen, for the calendar file
 };
 
 const $ = (id) => document.getElementById(id);
@@ -433,7 +434,85 @@ function renderRows(list, rows) {
     });
 }
 
+/* ----------------------------------------------------------- calendar --- */
+// The .ics is built in the browser from what the page already shows: nothing is
+// asked from the server and nothing leaves the device. No alias and no policy
+// number in it, because calendars are often synced and shared.
+function icsEscape(value) {
+    return String(value || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+}
+
+// "2026-12-15T09:30" (local time, as the API sends it) -> "20261215T093000".
+// Floating time: the calendar shows it at that hour wherever the phone is.
+function icsLocalTime(iso) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+    return match ? `${match[1]}${match[2]}${match[3]}T${match[4]}${match[5]}00` : null;
+}
+
+// RFC 5545: lines of at most 75 bytes, continued with CRLF + one space.
+function icsFold(line) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    let current = '';
+    let size = 0;
+    for (const char of line) {
+        const bytes = encoder.encode(char).length;
+        if (size + bytes > (parts.length ? 74 : 75)) {
+            parts.push(current);
+            current = '';
+            size = 0;
+        }
+        current += char;
+        size += bytes;
+    }
+    parts.push(current);
+    return parts.join('\r\n ');
+}
+
+function buildIcs(appointment) {
+    const start = icsLocalTime(appointment.start_at);
+    if (!start) return null;
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const place = [appointment.hospital_name, appointment.city].filter(Boolean).join(', ');
+    const notes = `${t('result.code')}: ${appointment.code}\n${t('result.bring')}: ${t('result.bring.items')}`;
+    return [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//RDS//Cita previa//ES',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:${appointment.code}@rds-cita-previa`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${start}`,
+        `SUMMARY:${icsEscape([appointment.specialty, appointment.hospital_name].filter(Boolean).join(' · '))}`,
+        `LOCATION:${icsEscape(place)}`,
+        `DESCRIPTION:${icsEscape(notes)}`,
+        'END:VEVENT',
+        'END:VCALENDAR',
+    ].map(icsFold).join('\r\n') + '\r\n';
+}
+
+function downloadCalendar() {
+    const appointment = store.appointment;
+    const text = appointment && buildIcs(appointment);
+    if (!text) return;
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `cita-${appointment.code}.ics`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatus(t('status.calendar')); // a download makes no visible change: say so (WCAG 4.1.3)
+}
+
 function renderAppointment(appointment) {
+    store.appointment = appointment;
     $('code').textContent = appointment.code;
     renderRows($('details'), [
         ['result.when', fmtDate(appointment.start_at)],
@@ -451,6 +530,7 @@ function renderAppointment(appointment) {
     // Cancelling twice is a no-op on the server, but the button has no reason
     // to stay clickable once the appointment is already cancelled.
     $('cancel-appt').disabled = cancelled;
+    $('add-calendar').disabled = cancelled; // a cancelled appointment is not an event
     show('view-done');
     setPhase(5);
 }
@@ -600,6 +680,8 @@ async function boot() {
             show('view-slots');
             setPhase(3);
         });
+        $('add-calendar').addEventListener('click', downloadCalendar);
+        $('print-appt').addEventListener('click', () => window.print());
         $('cancel-appt').addEventListener('click', cancelAppointment);
         $('delete-data').addEventListener('click', deleteData);
         $('restart').addEventListener('click', resetSession);

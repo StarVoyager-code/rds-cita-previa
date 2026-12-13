@@ -34,7 +34,7 @@
 | 3.3.3 Sugerencias ante errores | Cada campo tiene su propio mensaje que dice cómo corregirlo ("Revisa el año de nacimiento: 4 cifras, entre 1900 y el año actual") en lugar de "Revisa los campos marcados" | `showError()`, claves `error.field.*` |
 | 3.3.2 Etiquetas o instrucciones | Ayudas visibles bajo el alias y el número de póliza | `index.html` |
 | 4.1.2 Nombre, función, valor | Botones nativos, `aria-pressed` en el idioma activo, nombre traducido de la barra de pasos | `index.html`, `applyI18n()` |
-| 4.1.3 Mensajes de estado | "Verificando…" en una región `aria-live="polite"`; errores con `role="alert"`; éxitos (cita cancelada, datos borrados) en una región propia con `role="status"`, en verde y no con el estilo de error | `index.html`, `showStatus()` |
+| 4.1.3 Mensajes de estado | "Verificando…" en una región `aria-live="polite"`; errores con `role="alert"`; éxitos (cita cancelada, datos borrados, cita descargada para el calendario) en una región propia con `role="status"`, en verde y no con el estilo de error | `index.html`, `showStatus()` |
 
 ---
 
@@ -139,11 +139,27 @@ todo está traducido a es / en / zh.
     formulario explica las dos reglas de D2 que más pueden extrañar al
     paciente (carencia y autorización previa).
 
+### Cambios del 2026-12-13: guardar la cita fuera de la página
+
+16. **Añadir al calendario.** En la cita confirmada, el botón «Añadir al
+    calendario» descarga un fichero `.ics` (RFC 5545) con la fecha y hora, el
+    centro, la especialidad, el código y qué llevar. El fichero se genera en el
+    navegador con lo que ya muestra la página: no se pide nada nuevo al
+    servidor y no lleva ni el alias ni el número de póliza, porque los
+    calendarios suelen sincronizarse y compartirse. Como una descarga no cambia
+    nada en pantalla, se anuncia en la región de estado (4.1.3). Con la cita
+    cancelada, el botón se desactiva.
+17. **Imprimir.** El botón «Imprimir» abre la impresión del navegador con una
+    hoja limpia: sólo la cita, sin botones, idiomas, barra de pasos, glosario
+    ni pie, y siempre en negro sobre blanco, aunque en pantalla se haya elegido
+    el tema oscuro o el contraste alto (`@media print`). Sirve a quien no usa
+    el móvil para todo o necesita la cita en papel.
+
 ---
 
 ## 4. Cómo se ha comprobado
 
-**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 34
+**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 37
 pruebas con la biblioteca estándar que leen el HTML, el CSS, el JavaScript y
 los catálogos: idioma declarado, enlace de salto, etiqueta en cada campo,
 regiones de aviso, títulos enfocables, nombre traducido de la barra de pasos,
@@ -151,8 +167,9 @@ regla `[hidden]`, regla de movimiento reducido, contraste de todos los pares de
 color en los dos temas y presencia de los ganchos de foco y error en `app.js` y que todos los
 marcadores de los mensajes (`{last4}`…) se sustituyen, que la barra recorre
 los cinco pasos, que elegir un hueco no lo reserva y que cancelar o borrar
-los datos se anuncian como éxito y no como error, y que la app instalada no fija la
-orientación ni impide ampliar la página.
+los datos se anuncian como éxito y no como error, que la app instalada no fija la
+orientación ni impide ampliar la página, y que la cita se puede añadir al
+calendario sin alias ni póliza e imprimir sin los controles.
 
 ```bash
 python -m unittest tests.accessibility.test_static_a11y -v
@@ -182,6 +199,15 @@ elementos pulsables de al menos 44×44 px.
 **Glosario:** comprobaciones en Chrome (disponible en las 4 pantallas, cerrado
 al cargar, se abre y se cierra con Intro, traducido, 44 px) y la
 medición de las 18 combinaciones repetida con el texto normal y al 150 %.
+
+**Calendario e impresión:** 46 comprobaciones en Chrome, en es, en y zh: texto
+de los botones, 44 px, fichero `.ics` válido (líneas de 75 bytes como máximo,
+CRLF, fecha de inicio, código de la cita, sin alias ni póliza), aviso de la
+descarga, hoja impresa sin controles y en negro sobre blanco también con tema
+oscuro y contraste alto, botón desactivado tras cancelar y ningún error de
+JavaScript. Además, los dos botones medidos a 320, 640 y 1280 px con el texto
+normal y al 150 %: dentro de la pantalla, sin desplazamiento horizontal y de al
+menos 44 px.
 
 **Recomendado antes de la demo (manual, 5 minutos):** recorrer el flujo sólo
 con el teclado y, en macOS, con VoiceOver (Cmd+F5).
@@ -223,5 +249,4 @@ worker* que no guarda nada (ver `README.md` §3b). En la revisión se quitó
   cita sin red, porque todo pasa por `/api`, y en un móvil real la instalación
   exige HTTPS.
 * Auditoría con una herramienta automática (axe) y prueba con personas usuarias.
-* Añadir la cita al calendario (`.ics`) e imprimirla.
 * Lectura en voz alta de los mensajes.

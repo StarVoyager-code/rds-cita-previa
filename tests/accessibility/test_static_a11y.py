@@ -354,6 +354,33 @@ class ScriptHooksTest(unittest.TestCase):
                     self.assertRegex(placeholder, renderer, f"{locale}:{key} {placeholder}")
 
 
+class AppointmentOutputTest(unittest.TestCase):
+    """The confirmed appointment can be kept outside the page: calendar and paper."""
+
+    def setUp(self) -> None:
+        self.html = (STATIC / "index.html").read_text(encoding="utf-8")
+        self.js = (STATIC / "app.js").read_text(encoding="utf-8")
+        self.css = (STATIC / "style.css").read_text(encoding="utf-8")
+
+    def test_done_view_offers_calendar_and_print(self) -> None:  # WCAG 4.1.2
+        done = self.html[self.html.index('id="view-done"'):self.html.index("</section>", self.html.index('id="view-done"'))]
+        for button, key in (("add-calendar", "button.calendar"), ("print-appt", "button.print")):
+            self.assertRegex(done, rf'<button type="button"[^>]*id="{button}"[^>]*data-i18n="{key}"')
+        self.assertIn("text/calendar", self.js)
+        self.assertIn("window.print()", self.js)
+        self.assertIn("showStatus(t('status.calendar'))", self.js)  # WCAG 4.1.3: the download is announced
+
+    def test_calendar_file_carries_no_alias_and_no_policy(self) -> None:  # privacy
+        body = self.js[self.js.index("function buildIcs"):self.js.index("function downloadCalendar")]
+        for forbidden in ("patient_alias", "alias", "insurance", "intake"):
+            self.assertNotIn(forbidden, body)
+
+    def test_print_sheet_keeps_only_the_appointment(self) -> None:
+        block = self.css[self.css.index("@media print"):]
+        for selector in (".tools", ".a11y-panel", ".steps", ".actions", ".help", "footer"):
+            self.assertIn(selector, block)
+
+
 class InstalledAppTest(unittest.TestCase):
     """The installable view (manifest, viewport) must not undo the accessibility work."""
 

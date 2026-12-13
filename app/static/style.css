@@ -351,3 +351,15 @@ footer { margin-top: 24px; color: var(--muted); font-size: 0.75rem; }
     dd { margin-bottom: 8px; }
     .code-block strong { font-size: 1.25rem; }
 }
+
+/* Printing the appointment: one clean sheet with the details only. Controls,
+   language and accessibility buttons, steps, help and footer are left out, and
+   it is black on white whatever theme or contrast was chosen on screen. */
+@media print {
+    .skip, .tools, .a11y-panel, .steps, .banner, .status-ok, .busy,
+    .actions, .help, footer { display: none !important; }
+    * { color: #000 !important; background: #fff !important; box-shadow: none !important; }
+    body { max-width: none; padding: 0; }
+    .card, .logo, .notice { border: 1px solid #000; }
+    .code-block { border: 2px solid #000; }
+}
