@@ -26,7 +26,7 @@ python -m contracts.check  # ¿encajan los dominios?
 | D1 | Orquestación, interfaz, i18n, privacidad, auditoría, retención, integración | Simón | completo |
 | D2 | Verificación de seguros (carencia, autorización con caducidad) | David | completo |
 | D3 | Directorio de hospitales y franjas | (sin asignar) | **implementación de referencia** |
-| D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo hecho desde D1 y pendiente de su visto bueno |
+| D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo de D1 revisado (2026-12-09); calendario e impresión (2026-12-13) |
 
 D3 es el único dominio sin dueño hasta la fecha. Mientras no llegue una
 implementación propia, funciona la de referencia, que cumple el contrato (21
@@ -92,6 +92,16 @@ Ordenado por relación valor/coste, no por atractivo.
   (Bubblewrap, requiere Node y Android SDK) o reescritura nativa. Se descarta
   conscientemente: el requisito del proyecto es una demo en navegador, y un
   APK añadiría una superficie que no se puede defender en preguntas.
+
+### 5.1b Accesibilidad (D4)
+
+* **Añadir la cita al calendario e imprimirla — hecho el 2026-12-13.**
+* Lectura en voz alta de los mensajes, con la voz del navegador: depende de las
+  voces instaladas en cada equipo, por eso no entra en la demo.
+* Auditoría con una herramienta automática (axe) y prueba con personas
+  usuarias; probar también con NVDA y JAWS en Windows.
+* Líneas más cortas en pantallas anchas (WCAG 1.4.8, AAA).
+  Detalle en `ACCESIBILIDAD.md` §5 y §6.
 
 ### 5.2 Autenticación y abuso
 

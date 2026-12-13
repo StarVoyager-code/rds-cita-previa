@@ -83,8 +83,8 @@ flowchart TD
 | `app/services/booking.py` | Transacción: reclamar franja → crear cita → auditar | ✅ | — |
 | `app/retention.py` | Aplica los plazos de conservación de `PRIVACY.md` §3; libera franjas vía el contrato de D3 | ✅ | Cambiar los plazos en las cuatro constantes |
 | `app/web.py` + `app/__main__.py` | HTTP, validación, roles; `python -m app` | ✅ | Cambiar a un framework sin tocar los servicios |
-| `app/static/*` | Interfaz en castellano, inglés y chino | ✅ | — |
-| `tests/*` | 154 pruebas: modelo, flujo, i18n, contratos, reglas de D2 (`tests/insurance/`), accesibilidad (`tests/accessibility/`) y robustez (`tests/test_robustness.py`) | ✅ | Crecer con los caminos de fallo de D2/D3 |
+| `app/static/*` | Interfaz en castellano, inglés y chino; accesibilidad WCAG 2.1 AA, añadir la cita al calendario e imprimirla (D4, `ACCESIBILIDAD.md`) | ✅ | — |
+| `tests/*` | 187 pruebas: modelo, flujo, i18n, contratos, integración, reglas de D2 (`tests/insurance/`), accesibilidad (`tests/accessibility/`), instalabilidad y robustez (`tests/test_robustness.py`) | ✅ | Crecer con los caminos de fallo de D2/D3 |
 
 ---
 

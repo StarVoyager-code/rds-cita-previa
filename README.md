@@ -42,6 +42,7 @@ Todo lo de abajo está pensado para hacerse en directo, sin escribir comandos.
 | 1 | Abrir `http://127.0.0.1:8000` | Formulario único. Arriba a la derecha, tres idiomas: **es / en / zh**. Cambiar de idioma no recarga ni pierde lo escrito. |
 | 2 | Rellenar: alias `Lince-01`, año `1990`, ciudad **Madrid**, especialidad **Cardiología**, póliza `ALFA-1001`, ventana **7 días** → *Solicitar cita* | La barra de pasos avanza sola: seguro ✓, huecos encontrados. |
 | 3 | Elegir el primer hueco → revisar el resumen → *Confirmar cita* | Elegir un hueco no reserva nada: primero se revisa (paso 4 de la barra). Al confirmar, cita con código `RDS-XXXXXX`, lo único que el paciente necesita guardar. |
+| 3b | En la cita confirmada → *Añadir al calendario* e *Imprimir*; después, cambiar a **English** o **中文** | Se descarga un `.ics` (fecha, centro, especialidad, código y qué llevar; sin alias ni póliza) que abre el calendario del móvil, e *Imprimir* saca una hoja limpia en negro sobre blanco. Al cambiar de idioma, la pantalla, la hoja impresa y el calendario salen en el idioma nuevo. |
 | 4 | **Fallo 1 · póliza no válida**: alias `Lince-02`, póliza `BETA-2002` | Aviso "tu póliza no está en vigor". No se ha guardado nada del paciente. |
 | 5 | **Fallo 2 · sin huecos**: alias `Lince-03`, póliza `ALFA-1001`, especialidad **Genética Clínica**, ventana **3 días** | Aviso "no hay huecos en los próximos 3 días". Los hay a partir del día 11: la ventana es el problema, no la agenda. |
 | 6 | **Fallo 3 · el hospital rechaza la aseguradora**: alias `Lince-04`, póliza `GAMMA-3001`, especialidad **Rehabilitación** | Aviso "Clínica Ficticia Altamira no trabaja con Aseguradora Gamma Demo". Solo ese centro ofrece Rehabilitación y solo acepta Alfa. |
@@ -107,7 +108,7 @@ eso añadir un idioma es añadir un JSON y no tocar Python.
 ## 5. Pruebas y puerta de ensamblaje
 
 ```bash
-python -m unittest discover -s tests -t .   # 154 pruebas
+python -m unittest discover -s tests -t .   # 187 pruebas
 python -m contracts.check                   # ¿encajan los tres dominios?
 ```
 

@@ -41,3 +41,4 @@ rol: que cualquier paciente pueda usar la interfaz: idioma, teclado, lector, zoo
 - Manifest, iconos y *service worker*: los implementó D1; yo los revisé (`EQUIPO.md` §2b)
 - PWA completa (caché, pantalla de instalación propia, sin conexión): trabajo futuro
 - Auditoría con axe y prueba con personas usuarias; NVDA y JAWS sin probar
+- Lectura en voz alta de los mensajes: trabajo futuro (depende de las voces del equipo)

@@ -62,6 +62,8 @@ columnas distintas, y las dos se escriben.**
 | Objetivos táctiles de 44 px, tamaños en `rem`, verificación de zoom, gestión del foco, panel de accesibilidad, glosario en lenguaje claro | D4 | D4 |
 | `manifest.webmanifest`, iconos 192/512 y *maskable*, `theme-color`, `apple-touch-icon`, `viewport-fit=cover`, áreas seguras, worker sin caché, tipos MIME en `web.py` | D1 | D4 (aceptado con un cambio: quitar el bloqueo de orientación, WCAG 1.3.4) |
 | Contenido y estructura de la página, `app.js` | D4 | D4 |
+| Añadir la cita al calendario (`.ics`) e imprimirla; cambiar de idioma redibuja huecos y cita sin perder el foco (2026-12-13) | D4 | D4 |
+| Tres textos nuevos por idioma en `app/i18n` para esos botones (2026-12-13) | D4 | D1 (pendiente de su visto bueno) |
 
 Contexto de la decisión: D4 consideró que, por tiempo, «basta con la vista web
 que se puede poner desde el navegador» y dejó la PWA completa como trabajo
