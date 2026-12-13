@@ -70,6 +70,17 @@ un archivo que no arranca solo no cuenta como entregado.
 
 ## 5. Plan de cierre (decidido el 2026-12-12)
 
+**Estado de la congelación (12-13, 20:30)**
+
+* `python -m contracts.check` → 32/32, verde
+* `python -m unittest discover -s tests -t .` → 187 pruebas, OK
+* `python tools/package.py --verify` → el zip se extrae, siembra, se autocomprueba y pasa la suite
+* David entregó sus guiones (`contrib/D2-david.md`, `contrib/D4-david.md`) y dos funciones
+  (exportar la cita a `.ics` e imprimirla) más un arreglo de cambio de idioma; 187 pruebas
+* D3: sin rama ni commits. La decisión de cobertura se toma el **12-15**; la rama local
+  `prep/d3-cierre` está preparada y **no publicada**
+
+
 El escalón de D3 del §2 queda sustituido por esto. La lógica: **no se reasigna
 un dominio por la espalda, pero la entrega no depende de una respuesta.**
 

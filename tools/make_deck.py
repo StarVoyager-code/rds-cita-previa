@@ -133,6 +133,46 @@ def _limits() -> list[str]:
     return re.findall(r"^\d+\.\s+\*\*(.+?)\*\*", block.group(0), flags=re.M)[:6]
 
 
+# Where each domain lives, so a missing script still gets an honest facts page
+# instead of an empty hole: the business is the same business either way.
+DOMAIN_PATHS: dict[str, tuple[str, ...]] = {
+    "D2": ("app/services/insurance", "tests/insurance"),
+    "D3": ("app/services/scheduling", "tests/contracts"),
+    "D4": ("app/static", "tests/accessibility"),
+}
+
+
+def _domain_facts(slug: str) -> list[str]:
+    paths = DOMAIN_PATHS.get(slug, ())
+    if not paths:
+        return []
+    files = 0
+    lines = 0
+    tests = 0
+    for relative in paths:
+        folder = ROOT / relative
+        if not folder.exists():
+            continue
+        for item in folder.rglob("*"):
+            if not item.is_file() or "__pycache__" in item.parts:
+                continue
+            files += 1
+            try:
+                lines += len(item.read_text(encoding="utf-8").splitlines())
+            except (UnicodeDecodeError, OSError):
+                continue
+            if item.name.startswith("test_"):
+                tests += len(re.findall(r"^\s+def test_", item.read_text(encoding="utf-8"), flags=re.M))
+
+    last = _git("log", "-1", "--format=%h %ad %an", "--date=short", "--", *paths)
+    return [
+        f"Ficheros: {files} · líneas: {lines}" if files else "Sin ficheros propios",
+        f"Pruebas propias: {tests}" if tests else "Sin pruebas propias",
+        f"Último cambio en estos ficheros: {last}" if last else "Sin historial en git",
+        "Lo que falta aquí no es código: es la voz del autor para la defensa",
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Slides
 # ---------------------------------------------------------------------------
@@ -287,6 +327,17 @@ def main(argv: list[str] | None = None) -> int:
     ):
         if slug not in present:
             _pending(prs, slug, reason)
+            # Then the facts, clearly labelled: the business must appear in the
+            # deck even when its author's voice is missing. Facts are not a
+            # substitute for attribution - the slide says so.
+            facts = _domain_facts(slug)
+            if facts:
+                _bullets(
+                    prs,
+                    f"{slug} · datos del repositorio (sin guion del autor)",
+                    facts,
+                    footnote="Generado de git · no es una aportación del autor ausente",
+                )
 
     limits = _limits()
     if limits:

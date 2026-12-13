@@ -148,3 +148,4 @@ participar, y además deja al grupo sin nadie que lo defienda en la defensa.
 
 > La regla del escalón final: **no se retira el dominio, se documenta qué método
 > sigue con la referencia**. Así el proyecto no se cae y su autoría no se pierde.
+| 2026-12-13 | **Congelación de funcionalidad**: gate 32/32, 187 pruebas, `python tools/package.py --verify` en verde (el zip se extrae, siembra y pasa la suite). Entra lo que está en `main`; a partir de aquí sólo correcciones | D1 | D3 sigue sin entregas del responsable: la decisión de cobertura es el 12-15 |
