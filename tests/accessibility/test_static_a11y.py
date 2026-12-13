@@ -276,6 +276,19 @@ class ScriptHooksTest(unittest.TestCase):
         for step in range(1, 6):
             self.assertIn(f"setPhase({step})", self.js, f"step {step} is never shown")
 
+    def test_language_switch_keeps_the_focus(self) -> None:  # WCAG 2.4.3
+        body = self.js[self.js.index("async function switchLang"):self.js.index("function renderLangs")]
+        self.assertIn("$('langs').contains(document.activeElement)", body)
+        self.assertIn("pressed.focus()", body)
+
+    def test_language_switch_redraws_the_screen_on_view(self) -> None:  # WCAG 3.1.2
+        # Slots, review and appointment are built in JavaScript: a language
+        # switch must redraw them, or labels and dates stay in the old language.
+        body = self.js[self.js.index("async function switchLang"):self.js.index("function renderLangs")]
+        for redraw in ("fillSlots(store.match)", "renderConfirmDetails(store.selected)",
+                       "fillAppointment(store.appointment)"):
+            self.assertIn(redraw, body)
+
     def test_cancel_and_delete_report_success_as_status(self) -> None:  # WCAG 4.1.3
         for function in ("cancelAppointment", "deleteData"):
             body = re.search(rf"async function {function}\(\)\s*\{{(.*?)\n\}}", self.js, re.S).group(1)

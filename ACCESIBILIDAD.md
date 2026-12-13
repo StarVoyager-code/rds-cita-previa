@@ -154,12 +154,18 @@ todo está traducido a es / en / zh.
     ni pie, y siempre en negro sobre blanco, aunque en pantalla se haya elegido
     el tema oscuro o el contraste alto (`@media print`). Sirve a quien no usa
     el móvil para todo o necesita la cita en papel.
+18. **Cambiar de idioma en cualquier pantalla.** En los huecos y en la cita
+    confirmada, las etiquetas y la fecha se quedaban en el idioma anterior
+    porque esas pantallas se construyen en JavaScript; ahora se vuelven a
+    dibujar en el idioma nuevo, como ya pasaba en la revisión (3.1.2). Además,
+    al cambiar de idioma con el teclado el foco caía al principio de la página;
+    ahora se queda en el botón del idioma elegido (2.4.3).
 
 ---
 
 ## 4. Cómo se ha comprobado
 
-**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 37
+**Pruebas automáticas (CI):** `tests/accessibility/test_static_a11y.py`, 39
 pruebas con la biblioteca estándar que leen el HTML, el CSS, el JavaScript y
 los catálogos: idioma declarado, enlace de salto, etiqueta en cada campo,
 regiones de aviso, títulos enfocables, nombre traducido de la barra de pasos,
@@ -169,7 +175,8 @@ marcadores de los mensajes (`{last4}`…) se sustituyen, que la barra recorre
 los cinco pasos, que elegir un hueco no lo reserva y que cancelar o borrar
 los datos se anuncian como éxito y no como error, que la app instalada no fija la
 orientación ni impide ampliar la página, y que la cita se puede añadir al
-calendario sin alias ni póliza e imprimir sin los controles.
+calendario sin alias ni póliza e imprimir sin los controles, y que cambiar de
+idioma vuelve a dibujar la pantalla abierta sin perder el foco.
 
 ```bash
 python -m unittest tests.accessibility.test_static_a11y -v
@@ -208,6 +215,11 @@ oscuro y contraste alto, botón desactivado tras cancelar y ningún error de
 JavaScript. Además, los dos botones medidos a 320, 640 y 1280 px con el texto
 normal y al 150 %: dentro de la pantalla, sin desplazamiento horizontal y de al
 menos 44 px.
+
+**Cambio de idioma:** 16 comprobaciones en Chrome: con el teclado el foco se
+queda en el botón de idioma; huecos, revisión y cita cambian etiquetas, fecha y
+título al idioma nuevo, también con la cita cancelada; el calendario descargado
+después sale en el idioma nuevo; ningún error de JavaScript.
 
 **Recomendado antes de la demo (manual, 5 minutos):** recorrer el flujo sólo
 con el teclado y, en macOS, con VoiceOver (Cmd+F5).

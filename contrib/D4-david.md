@@ -23,7 +23,7 @@ rol: que cualquier paciente pueda usar la interfaz: idioma, teclado, lector, zoo
 ## Evidencia
 
 - commits: `ecbc847` `034c930` `4770e90` `1d4aeb2` + 5 de docs (`82acda1`…`53b3c47`)
-- pruebas: `tests/accessibility/test_static_a11y.py` · 37
+- pruebas: `tests/accessibility/test_static_a11y.py` · 39
 - comando: `python -m unittest tests.accessibility.test_static_a11y -v`
 - documentación: `ACCESIBILIDAD.md` (criterio a criterio, cómo se comprobó y límites)
 - además: 4 arreglos en ficheros de D1 (`2353da1`), aceptados por D1 el 2026-12-09

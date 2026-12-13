@@ -22,7 +22,8 @@ const store = {
     intake: null,
     token: sessionStorage.getItem(TOKEN_KEY) || '',
     code: sessionStorage.getItem(CODE_KEY) || '',
-    appointment: null, // the one on screen, for the calendar file
+    match: null, // the slots on screen, to redraw them in another language
+    appointment: null, // the one on screen, for the calendar file and the language switch
 };
 
 const $ = (id) => document.getElementById(id);
@@ -78,12 +79,21 @@ async function loadLang(lang) {
 
 async function switchLang(lang) {
     if (lang === store.lang) return;
+    // The language buttons are rebuilt below: without this, keyboard focus would
+    // fall back to the top of the page after every switch (WCAG 2.4.3).
+    const hadFocus = $('langs').contains(document.activeElement);
     await loadLang(lang);
     applyI18n();
+    if (hadFocus) {
+        const pressed = $('langs').querySelector('button[aria-pressed="true"]');
+        if (pressed) pressed.focus();
+    }
     clearBanner();
-    // The review screen is built with t(); rebuild it in the new language
-    // without moving the focus.
+    // Slots, review and appointment are built with t() and fmtDate(); rebuild
+    // the one on screen in the new language, without moving the focus.
+    if (store.match && !$('view-slots').hidden) fillSlots(store.match);
     if (store.selected && !$('view-confirm').hidden) renderConfirmDetails(store.selected);
+    if (store.appointment && !$('view-done').hidden) fillAppointment(store.appointment);
 }
 
 function renderLangs() {
@@ -203,6 +213,8 @@ function idle() {
 function resetSession() {
     store.intake = null;
     store.selected = null;
+    store.match = null;
+    store.appointment = null;
     store.token = '';
     store.code = '';
     sessionStorage.removeItem(TOKEN_KEY);
@@ -285,6 +297,13 @@ function readForm() {
 
 /* --------------------------------------------------------------- slots --- */
 function renderSlots(match) {
+    store.match = match;
+    fillSlots(match);
+    show('view-slots');
+    setPhase(3);
+}
+
+function fillSlots(match) {
     const chips = $('eligibility');
     chips.textContent = '';
     const eligibility = match.eligibility || {};
@@ -328,9 +347,6 @@ function renderSlots(match) {
         item.appendChild(button);
         list.appendChild(item);
     });
-
-    show('view-slots');
-    setPhase(3);
 }
 
 /* ---------------------------------------------------------------- flow --- */
@@ -513,6 +529,12 @@ function downloadCalendar() {
 
 function renderAppointment(appointment) {
     store.appointment = appointment;
+    fillAppointment(appointment);
+    show('view-done');
+    setPhase(5);
+}
+
+function fillAppointment(appointment) {
     $('code').textContent = appointment.code;
     renderRows($('details'), [
         ['result.when', fmtDate(appointment.start_at)],
@@ -531,8 +553,6 @@ function renderAppointment(appointment) {
     // to stay clickable once the appointment is already cancelled.
     $('cancel-appt').disabled = cancelled;
     $('add-calendar').disabled = cancelled; // a cancelled appointment is not an event
-    show('view-done');
-    setPhase(5);
 }
 
 async function cancelAppointment() {
