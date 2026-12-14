@@ -25,12 +25,12 @@ python -m contracts.check  # ¿encajan los dominios?
 |---|---|---|---|
 | D1 | Orquestación, interfaz, i18n, privacidad, auditoría, retención, integración | Simón | completo |
 | D2 | Verificación de seguros (carencia, autorización con caducidad) | David | completo |
-| D3 | Directorio de hospitales y franjas | (sin asignar) | **implementación de referencia** |
+| D3 | Directorio de hospitales y franjas | Alexis (@Kyrz95) | entregado el 2026-12-14: duración y huecos contiguos, capacidad > 1, bloqueos, hold persistente, reprogramación atómica (reglas 2.0.0) |
 | D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo de D1 revisado (2026-12-09); calendario e impresión (2026-12-13) |
 
-D3 es el único dominio sin dueño hasta la fecha. Mientras no llegue una
-implementación propia, funciona la de referencia, que cumple el contrato (21
-casos en verde). El detalle de qué método es de quién está en `OWNERSHIP.md`.
+Los cuatro dominios tienen implementación propia. La rama `d3-alexis` se revisó y
+se fusionó el 2026-12-14: 20 pruebas propias, gate 32/32 y suite completa en verde.
+El detalle de qué método es de quién está en `OWNERSHIP.md`.
 
 ## 3. Puntos de extensión
 
@@ -55,8 +55,8 @@ que es también la forma de hacer un A/B entre la referencia y una versión nuev
    móvil hace falta ponerlo detrás de algo con HTTPS (por ejemplo
    `tailscale serve`), porque un service worker y la instalación de una web app
    exigen contexto seguro.
-3. **Los `hold` viven en memoria**: reiniciar el servidor los descarta y
-   `health()` lo refleja (`holds: 0`).
+3. **Los `hold` viven en `d3_hold` (SQLite)** desde la implementación de D3
+   (2026-12-14): sobreviven reinicios; su caducidad se evalúa al consultarlos.
 4. **Sin cifrado en reposo**: lo que se elimina es el dato identificativo
    (póliza hasheada, sin nombre ni contacto), no el fichero. Un despliegue real
    cifraría el disco y restringiría el acceso al sistema de ficheros.
@@ -69,6 +69,11 @@ que es también la forma de hacer un A/B entre la referencia y una versión nuev
    autenticadas y limitación de peticiones.
 8. **Sin notificaciones reales**: ni correo ni SMS. El código de confirmación se
    muestra en pantalla y es lo único que el paciente necesita guardar.
+9. **D3 admite capacidad > 1 por franja, D1 sigue con una cita por franja**
+   (índice único parcial `ux_appointment_active_slot`): la capacidad nueva es
+   real dentro de D3 y está probada, pero el flujo de D1 sólo reserva una por
+   franja. Unificarlo exige cambiar el esquema y la orquestación, y se deja
+   fuera de la semana de entrega; está anotado aquí para no fingir que no existe.
 
 ## 5. Trabajo futuro
 

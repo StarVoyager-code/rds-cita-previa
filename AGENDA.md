@@ -77,8 +77,9 @@ un archivo que no arranca solo no cuenta como entregado.
 * `python tools/package.py --verify` → el zip se extrae, siembra, se autocomprueba y pasa la suite
 * David entregó sus guiones (`contrib/D2-david.md`, `contrib/D4-david.md`) y dos funciones
   (exportar la cita a `.ics` e imprimirla) más un arreglo de cambio de idioma; 187 pruebas
-* D3: sin rama ni commits. La decisión de cobertura se toma el **12-15**; la rama local
-  `prep/d3-cierre` está preparada y **no publicada**
+* D3: **entregado el 12-14** en la rama `d3-alexis`; revisado y fusionado en `main`
+  (`9408ef9`): gate 32/32, 207 pruebas, `seed` y `--selftest` en verde. El plan de
+  cobertura del 12-15 y la rama local `prep/d3-cierre` se retiran sin usarse
 
 
 El escalón de D3 del §2 queda sustituido por esto. La lógica: **no se reasigna

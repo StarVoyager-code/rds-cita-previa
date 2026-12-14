@@ -67,6 +67,9 @@ Compartido y **congelado** (cambiarlo requiere avisar en el grupo):
 | 2026-12-13 | Guiones de la defensa: `contrib/D2-david.md` y `contrib/D4-david.md` | D2 y D4 | entregados |
 | 2026-12-13 | Añadir la cita al calendario (`.ics` generado en el navegador, sin alias ni póliza) e imprimirla; cambiar de idioma redibuja huecos y cita sin perder el foco; 5 pruebas nuevas (`tests/accessibility/`, 39 en total; suite completa 187) | D4 | en sus ficheros |
 | 2026-12-13 | Tres textos nuevos por idioma en `app/i18n` (`button.calendar`, `button.print`, `status.calendar`), sin cambiar ninguno existente | **D1 (aportación de D4)** | **pendiente de visto bueno de D1** — se hizo directamente en `main`, saltándose la regla de rama |
+| 2026-12-14 | Integración de D3 en `main` (merge `--no-ff`, `9408ef9`): rama `d3-alexis` revisada; `contracts.check` 32/32, suite 207 pruebas, `seed --reset` y `--selftest` en verde; `contracts/` y ficheros de D1 sin tocar | D1 | revisión previa a la integración |
+| 2026-12-13 | **Congelación de funcionalidad**: gate 32/32, 187 pruebas, `python tools/package.py --verify` en verde (el zip se extrae, siembra y pasa la suite). Entra lo que está en `main`; a partir de aquí sólo correcciones | D1 | D3 sigue sin entregas del responsable: la decisión de cobertura es el 12-15 |
+| 2026-12-14 | Entrega de D3 (`D3HospitalDirectory`, tablas `d3_*`, 20 pruebas en `tests/scheduling/test_d3_rules.py`, docs y guion `contrib/D3-alexis.md`) | D3 | Gate 32/32 verde; 207 pruebas totales |
 
 ## Revisiones
 
@@ -137,17 +140,16 @@ porque cruza los tres dominios y porque alguien tiene que hacerla una vez.
 
 ## Seguimiento de D3
 
-D3 es el único dominio sin implementación propia. Se comprueba y se anota, no se
-reasigna: quitarle el dominio a alguien es la forma más rápida de que deje de
-participar, y además deja al grupo sin nadie que lo defienda en la defensa.
+D3 quedó cubierto por la entrega de su responsable el 2026-12-14 (rama `d3-alexis`,
+integrada en `main`). El escalón de cobertura no llegó a usarse; se conserva abajo
+como historial de lo comprobado.
 
 | Fecha | Comprobación | Resultado | Siguiente paso |
 |---|---|---|---|
 | 2026-12-10 | `git ls-remote --heads origin` | Sólo `main`. Sin rama `feat/d3-kyrz95`, ningún commit suyo en el historial | Mensaje 1-a-1 con la fecha límite del 13; si no hay respuesta, mensaje al grupo el 12 |
 | 2026-12-12 | pendiente | — | Escalón: `search()` en verde |
-| 2026-12-13 | pendiente | — | Congelación: cada método sin implementar se anota con la referencia, sin cambiar de dueño |
+| 2026-12-13 | pendiente | — | Congelación con la referencia como cobertura temporal |
+| 2026-12-14 | `git ls-remote` → rama `d3-alexis` | Entrega de D3 (5 commits, 20 pruebas propias, gate 32/32) | Revisada, fusionada en `main` (`9408ef9`); el dominio sigue a nombre de Alexis |
 
 > La regla del escalón final: **no se retira el dominio, se documenta qué método
 > sigue con la referencia**. Así el proyecto no se cae y su autoría no se pierde.
-| 2026-12-13 | **Congelación de funcionalidad**: gate 32/32, 187 pruebas, `python tools/package.py --verify` en verde (el zip se extrae, siembra y pasa la suite). Entra lo que está en `main`; a partir de aquí sólo correcciones | D1 | D3 sigue sin entregas del responsable: la decisión de cobertura es el 12-15 |
-| 2026-12-14 | Entrega de D3 (`D3HospitalDirectory`, tablas `d3_*`, 20 pruebas en `tests/scheduling/test_d3_rules.py`, docs y guion `contrib/D3-alexis.md`) | D3 | Gate 32/32 verde; 207 pruebas totales |
