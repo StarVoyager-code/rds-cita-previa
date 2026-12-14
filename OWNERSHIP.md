@@ -12,7 +12,7 @@ acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 |---|---|---|---|---|
 | **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos, integración y empaquetado | Simón | `@StarVoyager-code` | en curso |
 | **D2** | Verificación de seguros (aseguradora simulada) | David | `@davidpill47` | implementado (reglas 2.0.0) |
-| **D3** | Directorio de hospitales y motor de franjas | Alexis | `@alexis` | implementado (reglas 2.0.0) |
+| **D3** | Directorio de hospitales y motor de franjas | Alexis | `@Kyrz95` | implementado (reglas 2.0.0) |
 | **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | `@davidpill47` | accesibilidad completa; instalable mínimo hecho desde D1, revisado por D4 el 2026-12-09 |
 
 > **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
