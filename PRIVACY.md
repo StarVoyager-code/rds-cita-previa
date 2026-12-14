@@ -50,6 +50,11 @@ justificar cualquier campo adicional en este documento:
 | `d2_authorization` | `policy_hash`, `specialty`, `valid_until` | Autorizaciones de la aseguradora simulada. `specialty` revela salud de forma indirecta (§5): va ligada a la póliza, no al paciente, y al ejercer el borrado se rompe el vínculo `policy.patient_id`. |
 | `hospital` | `name`, `city`, `specialties`, `accepted_providers` | Datos de centros **ficticios**, no personales |
 | `slot` | `hospital_id`, `specialty`, `start_at`, `taken` | Disponibilidad. **`specialty` es el único dato sensible indirecto**: ver §5 |
+| `d3_hold` | `hold_ref`, `slot_id`, `seq`, `expires_at` | Bloqueos temporales persistentes de D3. `hold_ref` es un token aleatorio sin ningún identificador de paciente ni póliza |
+| `d3_specialty_rule` | `specialty`, `duration_minutes`, `contiguous_slots`, `slot_step_minutes` | Reglas de duración y bloques contiguos por especialidad (configuración de agenda, sin datos de paciente) |
+| `d3_slot_capacity` | `slot_id`, `capacity`, `confirmed` | Contadores numéricos de consultas paralelas por franja, sin datos personales |
+| `d3_block` | `hospital_id`, `specialty`, `start_at`, `end_at`, `reason` | Festivos, vacaciones y bloqueos de quirófano de centros ficticios |
+| `d3_contiguous_booking` | `primary_slot_id`, `member_slot_id` | Relación estructural entre franjas contiguas de una misma reserva, sin datos de paciente |
 | `appointment` | `patient_id`, `slot_id`, `status`, `confirmation_code`, fechas | La cita en sí; el código de confirmación es aleatorio y no contiene información del paciente |
 | `audit_log` | `ts`, `actor`, `action`, `target`, `detail`, `subject_ref` | `subject_ref` es `"patient:7"`, un seudónimo. No hay FK: el registro sobrevive al borrado (§4) |
 
