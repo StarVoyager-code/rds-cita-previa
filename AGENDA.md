@@ -93,12 +93,12 @@ un dominio por la espalda, pero la entrega no depende de una respuesta.**
                              y cada uno escribe su guion en `contrib/`
                              (D1 lo escribe, a David se le pide el suyo)
 12-15 (mar) 21:00  ¿Han llegado guiones / implementación?
-                    ├─ sí  → se regenera el mazo con todos
+                    ├─ sí  → se regenera la presentación final con la plantilla oficial
                     └─ no  → turno de noche: D3 a cargo de D1 + prueba de
                              congelación; a Kyrz95 se le pide revisar D3 y
                              escribir su guion para el mazo
-12-16 (mié)        Entrega: zip (`tools/package.py --verify`) + mazo
-                   (`tools/make_deck.py`, generado de `contrib/*.md`)
+12-16 (mié)        Entrega: zip (`tools/package.py --verify`) + presentación
+                   (`tools/make_template_deck.py`, 11 diapositivas de la plantilla oficial)
 ```
 
 ### Reglas que no se rompen en el cierre
@@ -111,13 +111,16 @@ un dominio por la espalda, pero la entrega no depende de una respuesta.**
    firmar su parte. Un revisor tiene algo que hacer; un acusado, sólo que
    defenderse.
 
-### Qué falta para que el mazo esté completo
+### Estado de los guiones
 
 | Bloque | Estado | Quién |
 |---|---|---|
 | D1 · orquestación, privacidad, integración | escrito (`contrib/D1-simon.md`) | Simón |
-| D2 · seguros | falta el guion | David |
-| D4 · accesibilidad y móvil | falta el guion | David |
-| D3 · hospitales y franjas | falta guion e implementación propia | Kyrz95 |
+| D2 · seguros | escrito (`contrib/D2-david.md`) | David |
+| D4 · accesibilidad y móvil | escrito (`contrib/D4-david.md`) | David |
+| D3 · hospitales y franjas | escrito e implementado (`contrib/D3-alexis.md`) | Alexis |
 
-Se regenera con `python tools/make_deck.py` cada vez que aparezca un guion.
+La presentación final usa la plantilla oficial de la asignatura (11 diapositivas
+en el orden del enunciado), no el mazo de contribuciones:
+`python tools/make_template_deck.py`.
+
