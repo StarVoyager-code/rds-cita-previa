@@ -11,7 +11,7 @@ rol: el flujo completo de punta a punta y las piezas que lo cruzan (datos, segur
 - `app/services/booking.py`: el único módulo que conoce los dos dominios; hold + confirmación + cita + auditoría en una sola transacción
 - `contracts/` (6 ficheros) + 32 casos de contrato + `contracts.check` como puerta de ensamblaje entre dominios
 - `app/i18n.py` y los tres catálogos es/en/zh (62 claves); `app/retention.py`; `app/web.py` (HTTP sin dependencias); `tools/package.py`
-- 182 pruebas en total (modelo, flujo, i18n, contratos, integración, instalabilidad)
+- la suite completa (207 pruebas) incluye las propias de cada dominio; las mías cubren modelo, flujo, i18n, contratos, integración e instalabilidad
 
 ## Decisiones que tomé
 
@@ -26,9 +26,9 @@ rol: el flujo completo de punta a punta y las piezas que lo cruzan (datos, segur
 
 ## Evidencia
 
-- commits: 15 (rango `5bae93d..a4ba0f8`), +7701 / −37 líneas
-- pruebas: `tests/` (15 ficheros propios) · 182 en total · 32 de contrato
-- comandos: `python -m contracts.check` (32/32) · `python -m unittest discover -s tests -t .` (182) · `python tools/package.py --verify`
+- commits: 18 (incluye la revisión e integración de D2 y D3), +8259 / −52 líneas
+- pruebas: `tests/` (15 ficheros propios) · 207 en total · 32 de contrato
+- comandos: `python -m contracts.check` (32/32) · `python -m unittest discover -s tests -t .` (207) · `python tools/package.py --verify`
 - documentación: `ARCHITECTURE.md`, `PRIVACY.md`, `HANDOVER.md`, `EQUIPO.md`, `OWNERSHIP.md`, `AGENDA.md`, `README.md`
 
 ## Qué defendería si me preguntan
@@ -43,6 +43,6 @@ rol: el flujo completo de punta a punta y las piezas que lo cruzan (datos, segur
 
 - Las reglas de seguros (carencia, autorización con caducidad): D2, David
 - La accesibilidad WCAG 2.1 AA y la interfaz móvil: D4, David
-- El dominio de hospitales y franjas: D3, sin entregas del responsable; cubierto por la implementación de referencia
+- El dominio de hospitales y franjas: D3, entregado por Alexis el 2026-12-14; lo revisé y lo integré
 - App nativa / APK: fuera de alcance, razonado en `HANDOVER.md` §5.1
 - `hold` persistente, capacidad por franja y bloqueos de agenda: límites declarados, no silencios

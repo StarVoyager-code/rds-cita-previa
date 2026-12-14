@@ -81,10 +81,12 @@ SearchResult(candidates[], refused_hospitals[])
 y "pulsa confirmar" pasan segundos y otro puede ganarlo. Con `hold`, el que
 pierde se entera **antes** de que se guarden datos personales.
 
-**¿Dónde guardo los holds?** Donde quieras; la referencia los tiene en memoria.
-Si el proceso se reinicia se pierden, y `health()` debe reflejarlo
-(`holds: 0`). Si los persistes, necesitas una tabla `hold` y anotarla en
-`PRIVACY.md` (sólo referencia aleatoria, ningún identificador de paciente).
+**¿Dónde guardo los holds?** En la implementación entregada viven en
+`d3_hold` (SQLite): sobreviven a un reinicio y a una conexión nueva, y su
+caducidad se evalúa al consultarlos. La referencia que había antes los tenía en
+memoria; ése ya no es el comportamiento vigente. Cualquier tabla nueva, como
+`d3_hold`, se anota en `PRIVACY.md` (sólo referencia aleatoria, ningún
+identificador de paciente).
 
 **¿Puedo cambiar el esquema de `slot`?** Sí, con una condición: los campos que
 el contrato devuelve (`slot_ref`, `hospital_name`, `city`, `specialty`,

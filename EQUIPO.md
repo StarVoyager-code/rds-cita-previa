@@ -137,9 +137,11 @@ más que el silencio, porque el silencio obliga a los demás a suponer.
 
 ## 6. Si un dominio no llega a tiempo
 
-Existe una implementación de **referencia** de D2 y D3, escrita por D1, que
-cubre el camino feliz y los códigos de error para que la demostración de D+5
-no se caiga. Se puede usar, reescribir o borrar.
+Existe una implementación de **referencia** escrita por D1 para arrancar el flujo
+antes de que los dominios tuvieran dueño. **Los dos ya están entregados**: D2 el
+2026-11-29 y D3 el 2026-12-14; las referencias siguen en el historial de git pero
+no son la implementación entregada. Sólo queda esta sección como procedimiento
+si en el futuro un dominio vuelve a quedarse sin dueño.
 
 Tres reglas para que esto no se convierta en un problema:
 
