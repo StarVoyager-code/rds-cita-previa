@@ -15,7 +15,7 @@
 ## 生成
 
 ```bash
-python tools/make_deck.py                      # -> dist/rds-cita-previa-deck.pptx
+python tools/make_deck.py                      # -> dist/rds-cita-previa-deck-contribuciones.pptx
 python tools/make_deck.py --out dist/x.pptx
 ```
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the contribution deck from `contrib/*.md`.
 
-    python tools/make_deck.py                    # dist/rds-cita-previa-deck.pptx
+    python tools/make_deck.py                    # dist/rds-cita-previa-deck-contribuciones.pptx
     python tools/make_deck.py --out dist/x.pptx
 
 Each person writes their own file; the deck reproduces it **verbatim** and only
@@ -270,10 +270,10 @@ def main(argv: list[str] | None = None) -> int:
         pass
 
     parser = argparse.ArgumentParser(description="Generate the contribution deck.")
-    parser.add_argument("--out", default="", help="output .pptx (default: dist/rds-cita-previa-deck.pptx)")
+    parser.add_argument("--out", default="", help="output .pptx (default: dist/rds-cita-previa-deck-contribuciones.pptx)")
     args = parser.parse_args(argv)
 
-    target = Path(args.out) if args.out else DIST / "rds-cita-previa-deck.pptx"
+    target = Path(args.out) if args.out else DIST / "rds-cita-previa-deck-contribuciones.pptx"
     target.parent.mkdir(parents=True, exist_ok=True)
 
     prs = Presentation()
