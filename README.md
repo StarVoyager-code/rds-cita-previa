@@ -178,8 +178,9 @@ python tools/make_template_deck.py
 ```
 
 Lee `assets/plantilla_presentacion.pptx`, rellena los marcadores y guarda
-`dist/rds-cita-previa-deck.pptx`. Las capturas están en `assets/screenshots/` y
-proceden de la ejecución real de la aplicación (ver `dist/capture.mjs`).
+`presentacion/rds-cita-previa-deck.pptx` (también versionado en el repositorio).
+Las capturas están en `assets/screenshots/` y proceden de la ejecución real de la
+aplicación (ver `tools/capture_screenshots.mjs`).
 No añade ni reordena diapositivas: la plantilla manda. Requiere `python-pptx`,
 sólo como herramienta de desarrollo (la aplicación sigue sin dependencias).
 

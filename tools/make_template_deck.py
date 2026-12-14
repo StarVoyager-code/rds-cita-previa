@@ -30,6 +30,7 @@ SHOTS = ROOT / "assets" / "screenshots"
 if not SHOTS.is_dir():
     SHOTS = ROOT / "dist" / "screenshots"
 DIST = ROOT / "dist"
+PRESENTACION = ROOT / "presentacion"
 
 ACCENT = RGBColor(0x15, 0x60, 0x82)      # theme accent1
 LIGHT = RGBColor(0xE8, 0xF1, 0xF7)       # soft fill for diagram boxes
@@ -291,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="Fill the course template for RDS.")
     parser.add_argument("--template", default=str(TEMPLATE))
-    parser.add_argument("--out", default=str(DIST / "rds-cita-previa-deck.pptx"))
+    parser.add_argument("--out", default=str(PRESENTACION / "rds-cita-previa-deck.pptx"))
     args = parser.parse_args(argv)
     _build(Path(args.template), Path(args.out))
     print(f"saved {args.out}")
