@@ -134,7 +134,6 @@ Ordenado por relación valor/coste, no por atractivo.
 
 ## 6. Qué haría primero si hubiera una semana más
 
-1. Terminar D3 con dueño propio y quitar la referencia (§2).
 2. Instalable mínimo de §5.1 — una hora, y cambia la percepción en la demo.
 3. Limitación de peticiones (§5.2) — es el único punto donde un revisor puede
    decir "esto se puede abusar" con razón.
