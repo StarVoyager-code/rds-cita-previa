@@ -129,7 +129,8 @@ app/            servidor HTTP, interfaz, i18n, orquestación
   services/     booking.py (D1) · insurance/ (D2) · scheduling/ (D3)
 app/static/     interfaz de una sola página (HTML + CSS + JS, sin frameworks)
 contracts/      interfaces de los tres dominios + puerta de ensamblaje
-contrib/        guion de cada persona (de aquí se genera el mazo de la defensa)
+contrib/        guiones de cada persona (memoria de trabajo)
+assets/         plantilla de la asignatura y capturas de pantalla
 tests/          pruebas de modelo, flujo, i18n y contratos
 seed.py         datos ficticios deterministas
 data/           base de datos y clave HMAC (se regenera; no se versiona)
@@ -165,11 +166,28 @@ el hash del zip.
 SOURCE_DATE_EPOCH=1765300000 python tools/package.py
 ```
 
+## 6c. Presentación final (plantilla de la asignatura)
+
+La presentación sigue la plantilla oficial, con sus 11 diapositivas en este orden:
+portada, motivación, objetivos, análisis de requisitos, diseño de la interfaz,
+arquitectura, tecnologías, implementación, demo, lecciones aprendidas y
+conclusiones.
+
+```
+python tools/make_template_deck.py
+```
+
+Lee `assets/plantilla_presentacion.pptx`, rellena los marcadores y guarda
+`dist/rds-cita-previa-deck.pptx`. Las capturas están en `assets/screenshots/` y
+proceden de la ejecución real de la aplicación (ver `dist/capture.mjs`).
+No añade ni reordena diapositivas: la plantilla manda. Requiere `python-pptx`,
+sólo como herramienta de desarrollo (la aplicación sigue sin dependencias).
+
 ## 7. Límites conocidos
 
 * Es un prototipo docente: un solo proceso, `http.server`, sin TLS.
 * El token de acceso se emite una vez y no se puede recuperar (no hay correo).
-* Las pausas (`hold`) viven en memoria: reiniciar el servidor las descarta.
+* Las pausas (`hold`) viven en `d3_hold` desde la implementación de D3: sobreviven a un reinicio.
 * No hay copias de seguridad; `data/` se reconstruye con `seed.py --reset`.
 * Zona horaria: fechas locales sin aritmética de cambio de hora.
 
