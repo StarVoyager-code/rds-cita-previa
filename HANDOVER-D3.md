@@ -92,9 +92,21 @@ el contrato devuelve (`slot_ref`, `hospital_name`, `city`, `specialty`,
 
 ## 7. Estado actual y fecha
 
-* Contrato: **v1.1** (2026-11-25). Respecto a v1.0 añade `cancel(slot_ref)` y
-  `catalog()`: sin ellos la orquestación no podía liberar una cita cancelada ni
-  rellenar el formulario sin leer tablas ajenas.
-* Implementación de referencia: mínima (búsqueda + hold/confirm en memoria).
-* Punto de control acordado: **2026-11-27 (D+2)** con el contrato en verde o un
-  mensaje diciendo en qué punto está.
+* Contrato: **v1.1** (2026-11-25, congelado). Añade `cancel(slot_ref)` y
+  `catalog()` respecto a v1.0.
+* Implementación: **propia de D3** (2026-12-14, Alexis) en
+  `app/services/scheduling/demo.py` (`D3HospitalDirectory`, reglas `2.0.0`);
+  sustituye a la de referencia (anotado en `OWNERSHIP.md`).
+* Reglas implementadas sobre el contrato:
+  * **Duración por especialidad (20/30/45 min) y bloques contiguos** (`d3_specialty_rule`, `d3_contiguous_booking`).
+  * **Capacidad `> 1` por franja** (`d3_slot_capacity`).
+  * **Bloqueos por festivos, vacaciones o quirófano** (`d3_block`).
+  * **`hold` persistente en SQLite** (`d3_hold`, sin PII; documentado en `PRIVACY.md`).
+  * **Reprogramación atómica** `reschedule(old_ref, new_slot_ref, ttl_seconds)` con `BEGIN IMMEDIATE` / `SAVEPOINT`.
+* Pruebas: **21 casos de contrato** en verde (`tests/contracts/test_scheduling_contract.py`)
+  + **20 pruebas propias** en `tests/scheduling/test_d3_rules.py`.
+* Límites conocidos:
+  * `reschedule()` vive en `D3HospitalDirectory` sin alterar el contrato congelado v1.1.
+  * `appointment` (`ux_appointment_active_slot`) y `db.verify_invariants()` de D1
+    asumen 1 cita confirmada por `slot_id`: usar capacidad `> 1` o bloques contiguos
+    a través de `booking.book()` requeriría migrar el esquema/invariante de D1.

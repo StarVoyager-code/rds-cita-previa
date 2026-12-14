@@ -12,7 +12,7 @@ acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 |---|---|---|---|---|
 | **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos, integración y empaquetado | Simón | `@StarVoyager-code` | en curso |
 | **D2** | Verificación de seguros (aseguradora simulada) | David | `@davidpill47` | implementado (reglas 2.0.0) |
-| **D3** | Directorio de hospitales y motor de franjas | *(sin asignar)* | `@____` | pendiente de arranque |
+| **D3** | Directorio de hospitales y motor de franjas | Alexis | `@alexis` | implementado (reglas 2.0.0) |
 | **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | `@davidpill47` | accesibilidad completa; instalable mínimo hecho desde D1, revisado por D4 el 2026-12-09 |
 
 > **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
@@ -88,6 +88,7 @@ Cuando un dominio pasa a estar implementado por su dueño, se anota aquí y en
 | Fecha | Dominio | Qué se sustituyó | Autor |
 |---|---|---|---|
 | 2026-11-29 | D2 | Implementación de referencia de `app/services/insurance/demo.py` sustituida por la de D2 (carencia, autorización por especialidad con caducidad, tablas `d2_*`, 23 pruebas propias, datos de demo) | David |
+| 2026-12-14 | D3 | Implementación de referencia de `app/services/scheduling/demo.py` sustituida por la de D3 (duración por especialidad y huecos contiguos, capacidad `> 1`, bloqueos, `hold` persistente en `d3_hold`, reprogramación atómica, 20 pruebas propias) | Alexis |
 
 ---
 
@@ -149,3 +150,4 @@ participar, y además deja al grupo sin nadie que lo defienda en la defensa.
 > La regla del escalón final: **no se retira el dominio, se documenta qué método
 > sigue con la referencia**. Así el proyecto no se cae y su autoría no se pierde.
 | 2026-12-13 | **Congelación de funcionalidad**: gate 32/32, 187 pruebas, `python tools/package.py --verify` en verde (el zip se extrae, siembra y pasa la suite). Entra lo que está en `main`; a partir de aquí sólo correcciones | D1 | D3 sigue sin entregas del responsable: la decisión de cobertura es el 12-15 |
+| 2026-12-14 | Entrega de D3 (`D3HospitalDirectory`, tablas `d3_*`, 20 pruebas en `tests/scheduling/test_d3_rules.py`, docs y guion `contrib/D3-alexis.md`) | D3 | Gate 32/32 verde; 207 pruebas totales |
