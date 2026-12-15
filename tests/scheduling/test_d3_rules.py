@@ -11,13 +11,17 @@ persistent holds in SQLite, atomic reschedule, and concurrency.
 from __future__ import annotations
 
 import datetime as dt
+import random
 import sqlite3
 import threading
 import unittest
 from typing import Any
 
+import seed as seed_module
 from app import db
+from app.services import booking
 from app.services.scheduling import demo as d3
+from app.services.scheduling import demo_data
 from contracts import implementations
 from contracts.errors import DomainError
 from contracts.scheduling_v1 import SlotQuery
@@ -401,6 +405,234 @@ class RescheduleTest(_D3Case):
         with self.assertRaises(DomainError) as raised_inv:
             self.impl.reschedule("HLD-NONE-000000", str(self.s2), ttl_seconds=60)
         self.assertEqual(raised_inv.exception.code, "INVALID_HOLD")
+
+
+class DemoDataTest(unittest.TestCase):
+    """Seeded database + D3 demo data, as in the live demo."""
+
+    def setUp(self) -> None:
+        implementations.reset()
+        self._ctx = fresh_db()
+        self.conn, self.path = self._ctx.__enter__()
+        self.addCleanup(lambda: self._ctx.__exit__(None, None, None))
+        self.addCleanup(implementations.reset)
+        self.today = dt.date.today()
+        seed_module.seed(self.conn, self.today, random.Random(42))
+        demo_data.load(self.conn, self.today)
+        self.impl = implementations.hospital_directory(self.conn)
+
+    def test_registry_uses_the_d3_implementation(self) -> None:
+        self.assertIsInstance(self.impl, d3.D3HospitalDirectory)
+
+    def test_specialty_rule_and_overlap_demo_case(self) -> None:
+        self.assertEqual(self.impl.rule_for(demo_data.OVERLAP_SPECIALTY).duration_minutes, 40)
+        day = (self.today + dt.timedelta(days=demo_data.OVERLAP_DAY_OFFSET)).isoformat()
+        result = self.impl.search(
+            SlotQuery(
+                specialty=demo_data.OVERLAP_SPECIALTY,
+                city="Madrid",
+                window_start=f"{day}T12:45",
+                window_end=f"{day}T14:00",
+                insurer_provider=None,
+                limit=10,
+            )
+        )
+        starts = [c.start_at for c in result.candidates]
+        self.assertEqual(starts, [f"{day}T13:00", f"{day}T13:20"])
+
+        first_ref, second_ref = (c.slot_ref for c in result.candidates)
+        hold = self.impl.hold(first_ref, ttl_seconds=60)
+        remaining = self.impl.search(
+            SlotQuery(
+                specialty=demo_data.OVERLAP_SPECIALTY,
+                city="Madrid",
+                window_start=f"{day}T12:45",
+                window_end=f"{day}T14:00",
+                insurer_provider=None,
+                limit=10,
+            )
+        )
+        self.assertEqual(remaining.candidates, ())
+        with self.assertRaises(DomainError) as raised:
+            self.impl.hold(second_ref, ttl_seconds=60)
+        self.assertEqual(raised.exception.code, "SLOT_TAKEN")
+
+        self.impl.release(hold.hold_ref)
+        restored = self.impl.search(
+            SlotQuery(
+                specialty=demo_data.OVERLAP_SPECIALTY,
+                city="Madrid",
+                window_start=f"{day}T12:45",
+                window_end=f"{day}T14:00",
+                insurer_provider=None,
+                limit=10,
+            )
+        )
+        self.assertEqual([c.start_at for c in restored.candidates], starts)
+
+    def test_parallel_capacity_demo_case(self) -> None:
+        day = (self.today + dt.timedelta(days=demo_data.CAPACITY_DAY_OFFSET)).isoformat()
+        query = SlotQuery(
+            specialty=demo_data.CAPACITY_SPECIALTY,
+            city="Madrid",
+            window_start=f"{day}T12:45",
+            window_end=f"{day}T13:30",
+            insurer_provider=None,
+            limit=10,
+        )
+        candidates = self.impl.search(query).candidates
+        self.assertEqual(len(candidates), 1)
+        slot_ref = candidates[0].slot_ref
+
+        h1 = self.impl.hold(slot_ref, ttl_seconds=60)
+        self.impl.confirm(h1.hold_ref)
+        self.assertEqual(len(self.impl.search(query).candidates), 1)
+
+        h2 = self.impl.hold(slot_ref, ttl_seconds=60)
+        self.impl.confirm(h2.hold_ref)
+        self.assertEqual(self.impl.search(query).candidates, ())
+
+        with self.assertRaises(DomainError) as raised:
+            self.impl.hold(slot_ref, ttl_seconds=60)
+        self.assertEqual(raised.exception.code, "SLOT_TAKEN")
+
+        self.impl.cancel(slot_ref)
+        self.assertEqual(len(self.impl.search(query).candidates), 1)
+
+    def test_blocked_range_and_holiday_demo_cases(self) -> None:
+        blocked_day = (self.today + dt.timedelta(days=demo_data.BLOCKED_DAY_OFFSET)).isoformat()
+        blocked_start = f"{blocked_day}T{demo_data.BLOCKED_SLOT_TIME}"
+        blocked_row = self.conn.execute(
+            """
+            SELECT s.id FROM slot s JOIN hospital h ON h.id = s.hospital_id
+             WHERE h.name = ? AND s.specialty = ? AND s.start_at = ?
+            """,
+            (demo_data.BLOCKED_HOSPITAL, demo_data.BLOCKED_SPECIALTY, blocked_start),
+        ).fetchone()
+        self.assertIsNotNone(blocked_row)
+        blocked_search = self.impl.search(
+            SlotQuery(
+                specialty=demo_data.BLOCKED_SPECIALTY,
+                city="Madrid",
+                window_start=f"{blocked_day}T12:45",
+                window_end=f"{blocked_day}T14:00",
+                insurer_provider=None,
+                limit=10,
+            )
+        )
+        self.assertEqual(blocked_search.candidates, ())
+        with self.assertRaises(DomainError) as raised:
+            self.impl.hold(str(blocked_row["id"]), ttl_seconds=60)
+        self.assertEqual(raised.exception.code, "SLOT_TAKEN")
+
+        holiday_day = (self.today + dt.timedelta(days=demo_data.HOLIDAY_DAY_OFFSET)).isoformat()
+        holiday_start = f"{holiday_day}T{demo_data.HOLIDAY_SLOT_TIME}"
+        holiday_row = self.conn.execute(
+            """
+            SELECT s.id FROM slot s JOIN hospital h ON h.id = s.hospital_id
+             WHERE h.name = ? AND s.specialty = ? AND s.start_at = ?
+            """,
+            (demo_data.HOLIDAY_HOSPITAL, demo_data.HOLIDAY_SPECIALTY, holiday_start),
+        ).fetchone()
+        self.assertIsNotNone(holiday_row)
+        holiday_search = self.impl.search(
+            SlotQuery(
+                specialty=demo_data.HOLIDAY_SPECIALTY,
+                city="Madrid",
+                window_start=f"{holiday_day}T00:00",
+                window_end=f"{holiday_day}T23:59",
+                insurer_provider=None,
+                limit=10,
+            )
+        )
+        self.assertEqual(holiday_search.candidates, ())
+        with self.assertRaises(DomainError) as raised_holiday:
+            self.impl.hold(str(holiday_row["id"]), ttl_seconds=60)
+        self.assertEqual(raised_holiday.exception.code, "SLOT_TAKEN")
+
+    def test_seeded_demo_flows_keep_their_outcome(self) -> None:
+        cardio = booking.match(
+            self.conn,
+            {
+                "alias": "Lince-D3-1",
+                "birth_year": 1990,
+                "city": "Madrid",
+                "insurance": "ALFA-1001",
+                "specialty": "Cardiología",
+                "window_days": 7,
+            },
+        )
+        self.assertTrue(cardio["candidates"])
+
+        with self.assertRaises(DomainError) as refused:
+            booking.match(
+                self.conn,
+                {
+                    "alias": "Lince-D3-2",
+                    "birth_year": 1990,
+                    "city": "Madrid",
+                    "insurance": "GAMMA-3001",
+                    "specialty": "Rehabilitación",
+                    "window_days": 7,
+                },
+            )
+        self.assertEqual(refused.exception.code, "HOSPITAL_REFUSES_INSURER")
+
+        with self.assertRaises(DomainError) as no_slots:
+            booking.match(
+                self.conn,
+                {
+                    "alias": "Lince-D3-3",
+                    "birth_year": 1990,
+                    "city": "Madrid",
+                    "insurance": "ALFA-1001",
+                    "specialty": "Genética Clínica",
+                    "window_days": 3,
+                },
+            )
+        self.assertEqual(no_slots.exception.code, "NO_SLOTS_AVAILABLE")
+
+        genetic_ok = booking.match(
+            self.conn,
+            {
+                "alias": "Lince-D3-4",
+                "birth_year": 1990,
+                "city": "Madrid",
+                "insurance": "ALFA-1001",
+                "specialty": "Genética Clínica",
+                "window_days": 14,
+            },
+        )
+        self.assertTrue(genetic_ok["candidates"])
+
+    def test_load_is_idempotent(self) -> None:
+        def counts() -> tuple[int, ...]:
+            return tuple(
+                self.conn.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"]
+                for table in ("slot", "d3_specialty_rule", "d3_slot_capacity", "d3_block")
+            )
+
+        before = counts()
+        stats = demo_data.load(self.conn, self.today)
+        self.assertEqual(stats["slots_added"], 0)
+        self.assertEqual(stats["blocks_added"], 0)
+        self.assertEqual(counts(), before)
+
+    def test_demo_data_adds_no_pii_and_keeps_invariants(self) -> None:
+        d3_tables = (
+            "d3_hold",
+            "d3_specialty_rule",
+            "d3_slot_capacity",
+            "d3_block",
+            "d3_contiguous_booking",
+        )
+        self.assertEqual(db.pii_report(self.conn, tables=d3_tables), [])
+        self.assertEqual(db.verify_invariants(self.conn), [])
+
+    def test_load_requires_the_seeded_hospitals(self) -> None:
+        with fresh_db() as (empty, _path):
+            with self.assertRaises(RuntimeError):
+                demo_data.load(empty, self.today)
 
 
 if __name__ == "__main__":
