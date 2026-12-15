@@ -106,7 +106,12 @@ el contrato devuelve (`slot_ref`, `hospital_name`, `city`, `specialty`,
   * **`hold` persistente en SQLite** (`d3_hold`, sin PII; documentado en `PRIVACY.md`).
   * **Reprogramación atómica** `reschedule(old_ref, new_slot_ref, ttl_seconds)` con `BEGIN IMMEDIATE` / `SAVEPOINT`.
 * Pruebas: **21 casos de contrato** en verde (`tests/contracts/test_scheduling_contract.py`)
-  + **20 pruebas propias** en `tests/scheduling/test_d3_rules.py`.
+  + **28 pruebas propias** en `tests/scheduling/test_d3_rules.py`.
+* Datos de demo: `app/services/scheduling/demo_data.py`, invocado por
+  `python seed.py --reset` (y ejecutable aparte con
+  `python -m app.services.scheduling.demo_data --today …`). Carga reglas de
+  duración (con solapamiento), una franja de capacidad paralela, un bloqueo por
+  mantenimiento y un festivo global (detalle en `app/services/scheduling/README.md`).
 * Límites conocidos:
   * `reschedule()` vive en `D3HospitalDirectory` sin alterar el contrato congelado v1.1.
   * `appointment` (`ux_appointment_active_slot`) y `db.verify_invariants()` de D1
