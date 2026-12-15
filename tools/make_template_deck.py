@@ -146,22 +146,21 @@ def _build(template: Path, out: Path) -> None:
     # 2. Motivación ---------------------------------------------------------
     _set_title(slides[1], "Motivación")
     _fill_body(slides[1], [
-        "Pedir una cita no urgente obliga a tratar con dos sistemas desconectados: primero la aseguradora y después el hospital.",
-        "El paciente repite los mismos datos en cada paso y busca los huecos a mano.",
-        "RDS propone un único formulario y un flujo automático: seguro → hospital → hueco → cita confirmada.",
-        "El prototipo es local y usa datos 100 % ficticios: no contacta con ninguna aseguradora ni hospital real.",
+        "Pedir cita con un especialista es complicado: la aseguradora y el hospital no están bien comunicados.",
+        "El paciente repite sus datos en cada paso y busca la cita a mano.",
+        "Para un estudiante o una persona extranjera es aún más difícil: la barrera del idioma y no saber cómo funcionan los seguros en España.",
+        "Proponemos una solución que resuelve todo esto en un solo formulario.",
     ], size=19)
 
     # 3. Objetivos ----------------------------------------------------------
     _set_title(slides[2], "Objetivos")
     _fill_body(slides[2], [
-        "Demostrar de punta a punta el flujo de cita previa con un único formulario.",
-        "Verificar pólizas simuladas: estado, cobertura, carencia y autorización previa con caducidad.",
-        "Buscar huecos por centro, especialidad y ventana temporal, y reservarlos sin dobles citas.",
-        "Permitir consultar, cancelar, reprogramar y ejercer el borrado de los datos.",
-        "Proteger la privacidad por diseño y cumplir los plazos de conservación.",
-        "Ofrecer una interfaz accesible, en tres idiomas y con vista móvil instalable.",
-    ], size=18)
+        "Conectar al paciente, la aseguradora y el hospital en un solo flujo.",
+        "Que pedir cita previa sea mucho más fácil: un único formulario, de principio a fin.",
+        "Una interfaz accesible para todo tipo de usuario.",
+        "En varios idiomas: español, inglés y chino.",
+        "Proteger la privacidad de los datos de los pacientes.",
+    ], size=19)
 
     # 4. Análisis de requisitos --------------------------------------------
     _set_title(slides[3], "Análisis de requisitos")
@@ -262,13 +261,11 @@ def _build(template: Path, out: Path) -> None:
     # 10. Lecciones aprendidas ---------------------------------------------
     _set_title(slides[9], "Lecciones aprendidas")
     _fill_body(slides[9], [
-        "Contratos primero: permiten trabajar en paralelo y comprobar el ensamblaje con un comando.",
-        "La revisión cruzada funciona: D4 detectó que el manifest bloqueaba la orientación (WCAG 1.3.4).",
-        "Pruebas de integración reales: concurrencia, hold caducado, purga y cambio de implementación.",
-        "La privacidad es más fácil si se diseña en el esquema que si se añade después.",
-        "La implementación de referencia de cada dominio permite avanzar en paralelo sin bloquear la integración.",
-        "Repartir no basta: cada dominio necesita dueño, fecha y revisión.",
-    ], size=16)
+        "La tecnología, bien diseñada, puede reducir brechas de comunicación entre el paciente, la aseguradora y el hospital.",
+        "Hay que definir el público objetivo desde el inicio: una solución que funciona no sirve si el usuario no puede usarla.",
+        "La accesibilidad es parte de la solución, no un extra: inclusión digital para todos (idioma, vista, móvil y lenguaje claro).",
+        "Un sistema ligero: no necesita instalar nada y se usa desde cualquier dispositivo con navegador, así que llega a más personas.",
+    ], size=18)
 
     # 11. Conclusiones ------------------------------------------------------
     _set_title(slides[10], "Conclusiones")
