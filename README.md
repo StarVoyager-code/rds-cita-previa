@@ -69,8 +69,11 @@ Números de póliza de demostración (todos ficticios):
 | `GAMMA-3002` | Aseguradora Gamma Demo | suspendida | póliza no vigente |
 
 Las filas marcadas `· D2` las aporta el dominio de seguros con su propio módulo
-de datos de demo; `seed.py` lo invoca dentro de su transacción, así que
-`python seed.py --reset` sigue siendo el único comando necesario.
+de datos de demo (`app/services/insurance/demo_data.py`), y el dominio de
+agenda (`app/services/scheduling/demo_data.py`) carga igualmente sus reglas de
+duración/solapamiento, capacidad paralela y bloqueos; `seed.py` los invoca
+dentro de su transacción, así que `python seed.py --reset` sigue siendo el único
+comando necesario.
 
 ## 3b. Instalarlo como aplicación
 

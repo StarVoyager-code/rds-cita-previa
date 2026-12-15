@@ -30,11 +30,14 @@ from pathlib import Path
 from app import audit, config, db, security
 
 # Optional per-domain demo data. A domain that grows rules which need their own
-# rows (D2: waiting periods, authorisations) can export `load(conn, as_of,
-# digest)`; seed.py calls it inside its own transaction so the demo stays a
-# single command. Absent modules are simply skipped: the reference setup must
-# still work with a bare checkout.
-DOMAIN_DEMO_MODULES: tuple[str, ...] = ("app.services.insurance.demo_data",)
+# rows (D2: waiting periods, authorisations; D3: specialty rules, capacity,
+# blocks) can export `load(conn, as_of, digest)`; seed.py calls it inside its
+# own transaction so the demo stays a single command. Absent modules are simply
+# skipped: the reference setup must still work with a bare checkout.
+DOMAIN_DEMO_MODULES: tuple[str, ...] = (
+    "app.services.insurance.demo_data",
+    "app.services.scheduling.demo_data",
+)
 
 RNG_SEED = 42
 MORNING = ("09:00", "10:30", "12:00")
@@ -337,7 +340,7 @@ def _print_summary(
         print(f"Domain demo data from {module_name}:")
         for key, value in counts.items():
             print(f"  {key:<24} {value}")
-        print("  (see the domain README for the extra demo policy numbers)")
+        print("  (see the domain README for demo details)")
 
 
 def _plaintext_targets() -> tuple[str, ...]:
