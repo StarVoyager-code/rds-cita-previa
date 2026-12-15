@@ -11,7 +11,7 @@ rol: el flujo completo de punta a punta y las piezas que lo cruzan (datos, segur
 - `app/services/booking.py`: el único módulo que conoce los dos dominios; hold + confirmación + cita + auditoría en una sola transacción
 - `contracts/` (6 ficheros) + 32 casos de contrato + `contracts.check` como puerta de ensamblaje entre dominios
 - `app/i18n.py` y los tres catálogos es/en/zh (62 claves); `app/retention.py`; `app/web.py` (HTTP sin dependencias); `tools/package.py`
-- la suite completa (207 pruebas) incluye las propias de cada dominio; las mías cubren modelo, flujo, i18n, contratos, integración e instalabilidad
+- la suite completa (215 pruebas) incluye las propias de cada dominio; las mías cubren modelo, flujo, i18n, contratos, integración e instalabilidad
 
 ## Decisiones que tomé
 
@@ -27,8 +27,8 @@ rol: el flujo completo de punta a punta y las piezas que lo cruzan (datos, segur
 ## Evidencia
 
 - commits: 18 (incluye la revisión e integración de D2 y D3), +8259 / −52 líneas
-- pruebas: `tests/` (15 ficheros propios) · 207 en total · 32 de contrato
-- comandos: `python -m contracts.check` (32/32) · `python -m unittest discover -s tests -t .` (207) · `python tools/package.py --verify`
+- pruebas: `tests/` (15 ficheros propios) · 215 en total · 32 de contrato
+- comandos: `python -m contracts.check` (32/32) · `python -m unittest discover -s tests -t .` (215) · `python tools/package.py --verify`
 - documentación: `ARCHITECTURE.md`, `PRIVACY.md`, `HANDOVER.md`, `EQUIPO.md`, `OWNERSHIP.md`, `AGENDA.md`, `README.md`
 
 ## Qué defendería si me preguntan

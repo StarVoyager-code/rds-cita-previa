@@ -80,6 +80,7 @@ un archivo que no arranca solo no cuenta como entregado.
 * D3: **entregado el 12-14** en la rama `d3-alexis`; revisado y fusionado en `main`
   (`9408ef9`): gate 32/32, 207 pruebas, `seed` y `--selftest` en verde. El plan de
   cobertura del 12-15 y la rama local `prep/d3-cierre` se retiran sin usarse
+* 12-15: datos de demo de D3 (`d3-demo-data`) fusionados; suite **215 pruebas**, gate 32/32
 
 
 El escalón de D3 del §2 queda sustituido por esto. La lógica: **no se reasigna

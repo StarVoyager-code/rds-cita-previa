@@ -25,7 +25,7 @@ rol: buscar franjas por centro y especialidad y garantizar que una cita no se re
 - pruebas: `tests/scheduling/test_d3_rules.py` · 20 + 21 de contrato (`contracts.check`)
 - comando propio: `python -m unittest tests.scheduling.test_d3_rules -v` (20 OK)
 - contratos: `python -m contracts.check` → 32/32 verde (`D3 scheduling v1.1 OK`)
-- suite completa: `python -m unittest discover -s tests -t .` → 207 pruebas OK
+- suite completa: `python -m unittest discover -s tests -t .` → 215 pruebas OK
 - documentación: `app/services/scheduling/README.md`, `HANDOVER-D3.md`, `PRIVACY.md`
 
 ## Qué defendería si me preguntan

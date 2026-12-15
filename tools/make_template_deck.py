@@ -200,7 +200,7 @@ def _build(template: Path, out: Path) -> None:
     tf.word_wrap = True
     lines = [
         "Contratos versionados (D2 v1.0 · D3 v1.1) y mismos tipos en Python: las implementaciones se cambian sin tocar D1.",
-        "python -m contracts.check: 32 casos en verde · 207 pruebas · SQLite con WAL.",
+        "python -m contracts.check: 32 casos en verde · 215 pruebas · SQLite con WAL.",
         "Confirmar un hueco y guardar la cita ocurre en la misma transacción (hold + confirm + cita + auditoría).",
     ]
     for index, line in enumerate(lines):
@@ -230,7 +230,7 @@ def _build(template: Path, out: Path) -> None:
         "La póliza nunca se guarda en claro: HMAC con la clave fuera de la base; alias y tokens sin datos personales.",
         "D2: cobertura, carencia y autorización por especialidad; D3: duración, capacidad > 1, bloqueos, hold persistente y reprogramación.",
         "Retención: purga por plazos (30 días canceladas, 6 meses confirmadas, 12 meses pacientes y auditoría).",
-        "207 pruebas (32 de contrato) y un paquete que se extrae y se ejecuta solo.",
+        "215 pruebas (32 de contrato) y un paquete que se extrae y se ejecuta solo.",
     ], size=16)
 
     # 9. Demo ---------------------------------------------------------------
@@ -274,7 +274,7 @@ def _build(template: Path, out: Path) -> None:
     _set_title(slides[10], "Conclusiones")
     _fill_body(slides[10], [
         "Prototipo funcional, local y reproducible: un formulario y todo el flujo de cita previa.",
-        "Cuatro dominios ensamblados con contrato: 32/32 en verde y 207 pruebas.",
+        "Cuatro dominios ensamblados con contrato: 32/32 en verde y 215 pruebas.",
         "Privacidad por diseño, tres idiomas, accesibilidad WCAG 2.1 AA y vista móvil instalable.",
         "Fuera de alcance: APIs reales, app nativa, SMS/correo y cuentas de usuario.",
         "Siguientes pasos: autenticación, limitación de peticiones, capacidad > 1 en el flujo de D1 y copias de seguridad.",

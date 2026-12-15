@@ -111,7 +111,7 @@ eso añadir un idioma es añadir un JSON y no tocar Python.
 ## 5. Pruebas y puerta de ensamblaje
 
 ```bash
-python -m unittest discover -s tests -t .   # 207 pruebas
+python -m unittest discover -s tests -t .   # 215 pruebas
 python -m contracts.check                   # ¿encajan los tres dominios?
 ```
 
