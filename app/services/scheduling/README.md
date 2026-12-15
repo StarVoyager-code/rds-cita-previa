@@ -37,11 +37,35 @@ la reprogramación atómica (`reschedule`) y el estado de salud (`health`).
    (`BEGIN IMMEDIATE` o `SAVEPOINT` si ya hay transacción abierta). Si el nuevo
    hueco falla, la transacción hace rollback y conserva el original.
 
+## Datos de demo
+
+```bash
+python seed.py --reset        # carga también los datos de D3
+```
+
+`seed.py` llama a `demo_data.load()` dentro de su transacción, con la misma
+fecha de referencia. El comando propio permite recargar o mover las fechas de
+los casos D3 sin regenerar toda la base de datos:
+
+```bash
+python -m app.services.scheduling.demo_data --today 2026-12-16
+```
+
+No modifica los hospitales ni las franjas generadas por `seed.py`: añade
+reglas de duración y franjas específicas para hacer visibles las reglas de D3.
+
+| Regla | Caso cargado | Qué se ve |
+|---|---|---|
+| Duración y solapamiento | `Traumatología` (40 min) · `Hospital Simulado Alameda` (`+2d` 13:00 y 13:20) | Reservar o retener 13:00 oculta 13:20 de `search()` y rechaza `hold(13:20)` con `SLOT_TAKEN` |
+| Capacidad paralela | `Endocrinología` · `Centro Médico Simulado Delta` (`+8d` 13:00, `capacity=2`) | Admite dos reservas paralelas antes de agotar la franja |
+| Bloqueo por centro/especialidad | `Digestivo` · `Hospital Simulado Alameda` (`+4d` 13:00, `MAINTENANCE` 12:45-14:30) | Franja excluida de `search()` y rechazada en `hold()` |
+| Festivo global | `Cardiología` · `Centro Médico Simulado Delta` (`+10d` 10:00, `HOLIDAY` todo el día) | Día completo bloqueado en todos los centros |
+
 ## Pruebas
 
 ```bash
 python -m contracts.check                                  # "D3 scheduling OK" (21 casos)
-python -m unittest tests.scheduling.test_d3_rules -v       # 20 pruebas propias
+python -m unittest tests.scheduling.test_d3_rules -v       # 28 pruebas propias
 ```
 
 ## Límites conocidos
