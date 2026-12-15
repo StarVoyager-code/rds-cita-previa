@@ -8,15 +8,15 @@ Reparto acordado el **2026-11-25**. Estado a fecha de la última actualización:
 la columna *GitHub* queda vacía hasta que cada persona confirme su usuario y
 acepte la invitación al repositorio; en cuanto ocurre, se rellena aquí.
 
-| Dominio | Alcance | Responsable | GitHub | Estado |
-|---|---|---|---|---|
-| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos, integración y empaquetado | Simón | `@StarVoyager-code` | en curso |
-| **D2** | Verificación de seguros (aseguradora simulada) | David | `@davidpill47` | implementado (reglas 2.0.0) |
-| **D3** | Directorio de hospitales y motor de franjas | Alexis | `@Kyrz95` | implementado (reglas 2.0.0) |
-| **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | `@davidpill47` | accesibilidad completa; instalable mínimo hecho desde D1, revisado por D4 el 2026-12-09 |
+| Dominio | Alcance | Responsable | Estado |
+|---|---|---|---|
+| **D1** | Orquestación, interfaz de paciente, i18n (es/en/zh), privacidad, auditoría, retención de datos, integración y empaquetado | Longyun Ren | en curso |
+| **D2** | Verificación de seguros (aseguradora simulada) | David | implementado (reglas 2.0.0) |
+| **D3** | Directorio de hospitales y motor de franjas | Alexis | implementado (reglas 2.0.0) |
+| **D4** | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable desde el navegador | David | accesibilidad completa; instalable mínimo hecho desde D1, revisado por D4 el 2026-12-09 |
 
 > **Cómo se asigna.** Cada persona escribe en el grupo "yo D2" o "yo D3", y
-> entonces se cambia `(sin asignar)` por su nombre y su usuario de GitHub. La
+> entonces se cambia `(sin asignar)` por su nombre. La
 > asignación no es papeleo: en la defensa se pregunta por el dominio que cada
 > uno firma aquí, y `git log` dice quién tocó qué. Las dos cosas tienen que
 > contar la misma historia.
@@ -146,7 +146,7 @@ como historial de lo comprobado.
 
 | Fecha | Comprobación | Resultado | Siguiente paso |
 |---|---|---|---|
-| 2026-12-10 | `git ls-remote --heads origin` | Sólo `main`. Sin rama `feat/d3-kyrz95`, ningún commit suyo en el historial | Mensaje 1-a-1 con la fecha límite del 13; si no hay respuesta, mensaje al grupo el 12 |
+| 2026-12-10 | `git ls-remote --heads origin` | Sólo `main`. Sin rama `feat/d3-alexis`, ningún commit suyo en el historial | Mensaje 1-a-1 con la fecha límite del 13; si no hay respuesta, mensaje al grupo el 12 |
 | 2026-12-12 | pendiente | — | Escalón: `search()` en verde |
 | 2026-12-13 | pendiente | — | Congelación con la referencia como cobertura temporal |
 | 2026-12-14 | `git ls-remote` → rama `d3-alexis` | Entrega de D3 (5 commits, 20 pruebas propias, gate 32/32) | Revisada, fusionada en `main` (`9408ef9`); el dominio sigue a nombre de Alexis |

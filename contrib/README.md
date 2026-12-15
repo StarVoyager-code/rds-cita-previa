@@ -8,7 +8,7 @@
 
 ## 怎么用
 
-1. 复制 `PLANTILLA.md`，改名成 `D<域>-<名>.md`，例如 `D2-david.md`、`D3-kyrz95.md`。
+1. 复制 `PLANTILLA.md`，改名成 `D<域>-<名>.md`，例如 `D2-david.md`、`D3-alexis.md`。
 2. 五个小节，每节 3–5 条，每条一行、不超过 90 个字符（超了 PPT 会挤）。
 3. 交给我或直接 push 到仓库。**缺谁的稿子，PPT 里那一节就显示"PENDIENTE"**——不编造、不代写。
 

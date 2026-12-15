@@ -141,7 +141,7 @@ def _build(template: Path, out: Path) -> None:
     _set_title(slides[0], "RDS · Cita previa automatizada")
     for shape in slides[0].shapes:
         if shape.is_placeholder and shape.placeholder_format.idx == 1:
-            shape.text_frame.text = "Simón Ren · David Pillco · Alexis (Kyrz95)"
+            shape.text_frame.text = "Longyun Ren · David Pillco · Alexis"
 
     # 2. Motivación ---------------------------------------------------------
     _set_title(slides[1], "Motivación")
@@ -189,7 +189,7 @@ def _build(template: Path, out: Path) -> None:
     _box(slides[5], 0.92, 3.02, 3.15, 1.22,
          "D2 · Seguros — David\ncarencia · cobertura\nautorización con caducidad", size=12)
     _box(slides[5], 4.72, 3.02, 3.95, 1.22,
-         "D1 · Orquestación — Simón\nbooking · HTTP · privacidad\ni18n · auditoría · retención", size=12)
+         "D1 · Orquestación — Longyun Ren\nbooking · HTTP · privacidad\ni18n · auditoría · retención", size=12)
     _box(slides[5], 9.25, 3.02, 3.15, 1.22,
          "D3 · Agenda — Alexis\nduración · capacidad\nbloqueos · hold persistente", size=12)
     _arrow(slides[5], 4.18, 3.50)

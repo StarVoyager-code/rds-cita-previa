@@ -26,18 +26,18 @@ orden elegido:
 |---|---|---|---|---|
 | **12-09** | mié | Regresión entre dominios: cambiar la implementación de D2 o D3 no altera el flujo de D1 | D1 | pruebas nuevas en `tests/` + `python -m contracts.check` |
 | 12-09 | mié | Alinear el guion de demo del README con el paso de confirmación que añadió D4 | D1 | recorrer el guion de arriba abajo sin saltarse pasos |
-| **12-10** | jue | **Escalón 1 de D3**: ¿existe `feat/d3-kyrz95` con algún commit? | Kyrz95 (lo comprueba D1) | `git ls-remote --heads origin` |
+| **12-10** | jue | **Escalón 1 de D3**: ¿existe `feat/d3-alexis` con algún commit? | Alexis (lo comprueba D1) | `git ls-remote --heads origin` |
 | 12-10 | jue | Si no existe: un mensaje, sin reproche, con la fecha límite del 13 | D1 | enviado y anotado |
-| **12-11** | vie | Ensayo 1: escritorio, los tres idiomas, cronometrado | Simón | ≤ 3 min, sin saltos de idioma raros |
-| 12-11 | vie | Ensayo en móvil: instalación real y pantalla completa | Simón | icono en el cajón de apps, sin barra de direcciones |
-| **12-12** | sáb | **Escalón 2 de D3**: `search()` en verde | Kyrz95 | casos de contrato de `search` |
-| 12-12 | sáb | Ensayo 2: incluye las tres rutas de fallo | Simón | póliza no vigente, sin huecos, hospital que rechaza |
+| **12-11** | vie | Ensayo 1: escritorio, los tres idiomas, cronometrado | Longyun Ren | ≤ 3 min, sin saltos de idioma raros |
+| 12-11 | vie | Ensayo en móvil: instalación real y pantalla completa | Longyun Ren | icono en el cajón de apps, sin barra de direcciones |
+| **12-12** | sáb | **Escalón 2 de D3**: `search()` en verde | Alexis | casos de contrato de `search` |
+| 12-12 | sáb | Ensayo 2: incluye las tres rutas de fallo | Longyun Ren | póliza no vigente, sin huecos, hospital que rechaza |
 | **12-13** | dom | **Congelación de funcionalidad**: a partir de aquí sólo se corrige | todos | se avisa en el grupo al terminar |
 | 12-13 | dom | Revisión de congelación | D1 | las tres órdenes de §3, todas en verde |
 | 12-13 | dom | Cierre de D3: cada método que no esté en verde se anota con la referencia | D1 | fila en `OWNERSHIP.md`, sin cambiar de dueño |
 | 12-14 | lun | Documentación definitiva: coherencia entre README, PRIVACY, ARCHITECTURE, HANDOVER y ACCESIBILIDAD | D1 | ningún `TODO` ni fecha antigua (queda el 8 de diciembre en algún sitio) |
-| **12-15** | mar | Paquete final y **aceptación por tu parte** | D1 construye, Simón acepta | `python tools/package.py --verify` |
-| **12-16** | mié | **Entrega** | Simón | zip + enlace del repositorio |
+| **12-15** | mar | Paquete final y **aceptación por tu parte** | D1 construye, Longyun Ren acepta | `python tools/package.py --verify` |
+| **12-16** | mié | **Entrega** | Longyun Ren | zip + enlace del repositorio |
 
 > Tu disponibilidad: clases de 16:00 a 20:00 de lunes a viernes. Por eso los
 > ensayos y la aceptación están puestos en horario de tarde-noche o en fin de
@@ -96,7 +96,7 @@ un dominio por la espalda, pero la entrega no depende de una respuesta.**
 12-15 (mar) 21:00  ¿Han llegado guiones / implementación?
                     ├─ sí  → se regenera la presentación final con la plantilla oficial
                     └─ no  → turno de noche: D3 a cargo de D1 + prueba de
-                             congelación; a Kyrz95 se le pide revisar D3 y
+                             congelación; a Alexis se le pide revisar D3 y
                              escribir su guion para el mazo
 12-16 (mié)        Entrega: zip (`tools/package.py --verify`) + presentación
                    (`tools/make_template_deck.py`, 11 diapositivas de la plantilla oficial)
@@ -116,7 +116,7 @@ un dominio por la espalda, pero la entrega no depende de una respuesta.**
 
 | Bloque | Estado | Quién |
 |---|---|---|
-| D1 · orquestación, privacidad, integración | escrito (`contrib/D1-simon.md`) | Simón |
+| D1 · orquestación, privacidad, integración | escrito (`contrib/D1-longyun.md`) | Longyun Ren |
 | D2 · seguros | escrito (`contrib/D2-david.md`) | David |
 | D4 · accesibilidad y móvil | escrito (`contrib/D4-david.md`) | David |
 | D3 · hospitales y franjas | escrito e implementado (`contrib/D3-alexis.md`) | Alexis |

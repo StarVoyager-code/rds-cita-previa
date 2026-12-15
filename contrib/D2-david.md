@@ -1,6 +1,5 @@
 # D2 · Verificación de seguros — David
 
-github: @davidpill47
 slug: D2
 rol: decidir si la póliza permite pedir cita en esa especialidad y, si no, por qué
 

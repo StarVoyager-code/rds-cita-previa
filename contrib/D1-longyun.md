@@ -1,6 +1,5 @@
-# D1 · Orquestación, interfaz, privacidad e integración — Simón
+# D1 · Orquestación, interfaz, privacidad e integración — Longyun Ren
 
-github: @StarVoyager-code
 slug: D1
 rol: el flujo completo de punta a punta y las piezas que lo cruzan (datos, seguridad, idiomas, empaquetado)
 

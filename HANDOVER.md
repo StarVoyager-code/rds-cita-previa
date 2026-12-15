@@ -23,9 +23,9 @@ python -m contracts.check  # ¿encajan los dominios?
 
 | Dominio | Alcance | Responsable | Estado |
 |---|---|---|---|
-| D1 | Orquestación, interfaz, i18n, privacidad, auditoría, retención, integración | Simón | completo |
+| D1 | Orquestación, interfaz, i18n, privacidad, auditoría, retención, integración | Longyun Ren | completo |
 | D2 | Verificación de seguros (carencia, autorización con caducidad) | David | completo |
-| D3 | Directorio de hospitales y franjas | Alexis (@Kyrz95) | entregado el 2026-12-14: duración y huecos contiguos, capacidad > 1, bloqueos, hold persistente, reprogramación atómica (reglas 2.0.0) |
+| D3 | Directorio de hospitales y franjas | Alexis | entregado el 2026-12-14: duración y huecos contiguos, capacidad > 1, bloqueos, hold persistente, reprogramación atómica (reglas 2.0.0) |
 | D4 | Accesibilidad (WCAG 2.1 AA) y vista móvil instalable | David | accesibilidad completa; instalable mínimo de D1 revisado (2026-12-09); calendario e impresión (2026-12-13) |
 
 Los cuatro dominios tienen implementación propia. La rama `d3-alexis` se revisó y

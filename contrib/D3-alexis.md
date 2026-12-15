@@ -1,6 +1,5 @@
 # D3 · Directorio de hospitales y franjas — Alexis
 
-github: @Kyrz95
 slug: D3
 rol: buscar franjas por centro y especialidad y garantizar que una cita no se reserva dos veces
 

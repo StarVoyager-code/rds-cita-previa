@@ -1,6 +1,5 @@
 # D4 · Accesibilidad y móvil — David
 
-github: @davidpill47
 slug: D4
 rol: que cualquier paciente pueda usar la interfaz: idioma, teclado, lector, zoom y móvil
 
