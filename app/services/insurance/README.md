@@ -1,6 +1,6 @@
 # D2 · Verificación de seguros
 
-* **Responsable:** David (`@davidpill47`)
+* **Responsable:** David
 * **Contrato:** `contracts/insurance_v1.py` v1.0 (congelado, sin cambios)
 * **Reglas:** versión `2.0.0` (se devuelve en cada respuesta y queda en la auditoría)
 * **Código:** `app/services/insurance/demo.py` (el registro de implementaciones ya apunta a este fichero)
