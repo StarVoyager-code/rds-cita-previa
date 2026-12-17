@@ -134,7 +134,7 @@ app/static/     interfaz de una sola página (HTML + CSS + JS, sin frameworks)
 contracts/      interfaces de los tres dominios + puerta de ensamblaje
 contrib/        guiones de cada persona (material de defensa; fuera del ZIP de software)
 assets/         plantilla, capturas e iconos de la presentación (material de defensa)
-presentacion/   PPT final, variante de estilo y guion-mano (material de defensa)
+presentacion/   PPT final y variante de estilo (material de defensa)
 tests/          pruebas de modelo, flujo, i18n y contratos
 seed.py         datos ficticios deterministas
 data/           base de datos y clave HMAC (se regenera; no se versiona)

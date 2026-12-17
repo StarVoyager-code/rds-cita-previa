@@ -63,7 +63,6 @@ EXCLUDED_FILES = {
     "make_deck.py",
     "make_template_deck.py",
     "style_deck.py",
-    "make_guion_mano.py",
     "capture_screenshots.mjs",
 }
 
