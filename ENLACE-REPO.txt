@@ -1,0 +1,6 @@
+RDS · Cita previa automatizada
+
+Repositorio público (se puede abrir sin iniciar sesión):
+https://github.com/StarVoyager-code/rds-cita-previa
+
+El código, las pruebas y la documentación están en el repositorio.
