@@ -132,8 +132,9 @@ app/            servidor HTTP, interfaz, i18n, orquestación
   services/     booking.py (D1) · insurance/ (D2) · scheduling/ (D3)
 app/static/     interfaz de una sola página (HTML + CSS + JS, sin frameworks)
 contracts/      interfaces de los tres dominios + puerta de ensamblaje
-contrib/        guiones de cada persona (memoria de trabajo)
-assets/         plantilla de la asignatura y capturas de pantalla
+contrib/        guiones de cada persona (material de defensa; fuera del ZIP de software)
+assets/         plantilla, capturas e iconos de la presentación (material de defensa)
+presentacion/   PPT final, variante de estilo y guion-mano (material de defensa)
 tests/          pruebas de modelo, flujo, i18n y contratos
 seed.py         datos ficticios deterministas
 data/           base de datos y clave HMAC (se regenera; no se versiona)
@@ -151,9 +152,10 @@ ejecuta de verdad**: `seed --reset`, `--selftest`, la suite completa y la puerta
 de contratos. Un archivo que no arranca solo no cuenta como entregado.
 
 Nunca entran en el archivo: `data/` (base de datos y clave HMAC), `.git/`,
-cachés, `BRIEF.md` y `MENSAJE-EQUIPO.md` (notas internas de trabajo). El script
-lo comprueba releyendo el zip después de crearlo y se niega a publicarlo si
-encuentra algo de eso.
+cachés, `BRIEF.md` y `MENSAJE-EQUIPO.md` (notas internas de trabajo), ni el
+material de defensa (`presentacion/`, `assets/`, `contrib/` y sus generadores).
+El script lo comprueba releyendo el zip después de crearlo y se niega a
+publicarlo si encuentra algo de eso.
 
 Verificación recomendada: comparar el `MANIFEST.txt` adjunto, que lleva el
 sha256 de **cada fichero**. Es la comprobación que siempre funciona.
@@ -186,6 +188,10 @@ Las capturas están en `assets/screenshots/` y proceden de la ejecución real de
 aplicación (ver `tools/capture_screenshots.mjs`).
 No añade ni reordena diapositivas: la plantilla manda. Requiere `python-pptx`,
 sólo como herramienta de desarrollo (la aplicación sigue sin dependencias).
+
+El material de defensa (`presentacion/`, `assets/`, `contrib/` y los scripts que
+lo generan) **se queda en el repositorio, pero no entra en el ZIP de software**:
+la entrega de código no necesita la presentación. `tools/package.py` lo excluye.
 
 ## 7. Límites conocidos
 

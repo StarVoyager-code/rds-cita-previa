@@ -6,9 +6,10 @@
 
 What goes in: the source, the docs, the tests, the tools.
 What never goes in: `data/` (the database and the HMAC key), `.git/`, caches,
-and the two internal working notes (`BRIEF.md`, `MENSAJE-EQUIPO.md`) - the
-brief is a task statement for the agent session and the message file is
-internal coordination, neither belongs in a delivered artefact.
+the two internal working notes (`BRIEF.md`, `MENSAJE-EQUIPO.md`), and the
+defense-only material (`presentacion/`, `assets/`, `contrib/` and their
+generators): the report is already delivered, so the software archive stays
+clean. The defense material remains in the repository, outside the ZIP.
 
 `--verify` is the part that matters. A green test suite in the working copy
 proves nothing about the archive: the extracted copy is what the reviewer
@@ -31,7 +32,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
-# Directories that never travel: runtime state, version control, tool caches.
+# Directories that never travel: runtime state, version control, tool caches,
+# and the defense-only material (decks, screenshots, template, contribution scripts).
 EXCLUDED_DIRS = {
     ".git",
     "data",
@@ -44,16 +46,25 @@ EXCLUDED_DIRS = {
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
+    "presentacion",
+    "assets",
+    "contrib",
 }
 
 # Files that never travel. The two .md files are internal: one is the
 # assignment brief written for an agent session, the other is coordination chat.
+# The tool scripts below only generate defense material, not the application.
 EXCLUDED_FILES = {
     "BRIEF.md",
     "MENSAJE-EQUIPO.md",
     ".secret",
     "Thumbs.db",
     "desktop.ini",
+    "make_deck.py",
+    "make_template_deck.py",
+    "style_deck.py",
+    "make_guion_mano.py",
+    "capture_screenshots.mjs",
 }
 
 EXCLUDED_SUFFIXES = (".pyc", ".pyo", ".sqlite", ".sqlite-wal", ".sqlite-shm", ".log")
@@ -216,6 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         target.unlink(missing_ok=True)
         return 1
     print("  excluded on purpose: data/ .git/ caches BRIEF.md MENSAJE-EQUIPO.md")
+    print("  excluded defense material: presentacion/ assets/ contrib/ and its generator tools")
 
     manifest_path = outdir / f"{name}-MANIFEST.txt"
     with manifest_path.open("w", encoding="utf-8", newline="\n") as handle:
